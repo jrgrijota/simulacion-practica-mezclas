@@ -13,7 +13,7 @@
   const PX_ML = 93.84;                                                                // px² de alzado por mL en el vaso (Ø int. 46 mm)
   const VID_M = 28.36, CAP_M = 41.37, IMAN_M = 58.4, BOLSA_M = 2.1;                   // g
   const SOL = window.SOLUBILIDAD, PAPEL_ML = 14.2, CAP_ML = D.CAPSULA.cap, PELICULA = 0.8;
-  const BOLX = 104, IMX = 232, VIDX = 414, VARX = [500, 700], LASX = 716;             // sitios de reposo en el frente de la encimera
+  const BOLX = 104, IMX = 232, VIDX = 414, VARX = [500, 700], LASX = 812;             // sitios de reposo en el frente de la encimera
   const LUPA = { x: 470, y: 170, r: 100, z: 5 };
   const LAV_PUNTA = { x: -86, y: -292 };
 
@@ -839,8 +839,8 @@
     const cab = '<button class="cab" id="b-guion" aria-expanded="' + cu.guionAbierto + '"><h2>Guion de la práctica</h2><span class="nota"' + (a >= 8 ? ' style="color:var(--bien);font-weight:650"' : '') + '>' + (a >= 8 ? '✓ 8 de 8' : 'Paso ' + (a + 1) + ' de 8') + ' ' + (cu.guionAbierto ? '▴' : '▾') + '</span></button>';
     if (!cu.guionAbierto) return '<section class="hoja cerrada" id="hoja-guion">' + cab + '</section>';
     return '<section class="hoja" id="hoja-guion">' + cab +
-      '<div class="obj"><b>Objetivo:</b> separar la mezcla y averiguar cuánto lleva de cada sustancia.</div>' +
-      '<ol class="proc">' + ps.map((p, i) => i < a ? '<li class="hecho"><i>✓</i>' + p[0] + '</li>' : i === a ? '<li class="ahora"><i>' + (i + 1) + '</i><div><b>' + p[0] + '</b><span>' + p[1] + '</span></div></li>' : '<li><i>' + (i + 1) + '</i>' + p[0] + '</li>').join('') + '</ol></section>';
+      (a === 0 ? '<div class="obj"><b>Objetivo:</b> separar la mezcla y averiguar cuánto lleva de cada sustancia.</div>' : '') +
+      '<ol class="proc">' + (a > 1 ? '<li class="hecho"><i>✓</i>Pasos 1 a ' + Math.min(a, 8) + ' hechos</li>' : '') + ps.map((p, i) => i < a ? (a > 1 ? '' : '<li class="hecho"><i>✓</i>' + p[0] + '</li>') : i === a ? '<li class="ahora"><i>' + (i + 1) + '</i><div><b>' + p[0] + '</b><span>' + p[1] + '</span></div></li>' : '<li><i>' + (i + 1) + '</i>' + p[0] + '</li>').join('') + '</ol></section>';
   }
   function caja(id) {
     const c = cu[id], cls = 'caja' + (c.ok ? ' hecha' : c.rara ? ' rara' : '');
@@ -921,7 +921,7 @@
     const aMedias = activo && activo.classList && activo.classList.contains('caja') ? activo.value : null;
     const sc = $('#cu-scroll'), top = sc ? sc.scrollTop : 0, nFilas = col.querySelectorAll('.fila,.fila2').length;
     col.innerHTML = htmlGuion() + htmlCuaderno();
-    const sc2 = $('#cu-scroll'); if (sc2) sc2.scrollTop = col.querySelectorAll('.fila,.fila2').length > nFilas ? sc2.scrollHeight : top;
+    const sc2 = $('#cu-scroll'); if (sc2) sc2.scrollTop = nFilas && guiada() && col.querySelectorAll('.fila,.fila2').length > nFilas ? sc2.scrollHeight : top;
     const bg = $('#b-guion'); if (bg) bg.onclick = () => { cu.guionAbierto = !cu.guionAbierto; cu.guionTocado = true; pintarCuaderno(); };
     col.querySelectorAll('input.caja').forEach(inp => {
       inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); confirmar(inp); } });

@@ -226,3 +226,7 @@ body.fijo #nivel, body.fijo #curso, body.fijo .sel{display:none}
 .elige{flex-wrap:nowrap}
 @media (max-width:1500px){ .etiq{display:none} h1{font-size:19px} header{gap:10px} }
 @media (max-width:900px){ .elige{flex-wrap:wrap} }
+
+.epi[hidden]{display:none!important}
+.pop .fijar input{width:18px;height:18px;flex:none;padding:0}
+@media (max-width:900px){ .largo{display:none} header .carril button{padding-left:9px;padding-right:9px} }
