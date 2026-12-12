@@ -6,9 +6,15 @@
 <title>Mezclas: disolver, saturar y separar — Práctica de laboratorio</title>
 <!-- Página pública de esta práctica: simulaciencia.es. Esta dirección (github.io) es la que carga la web dentro de un iframe; la canónica evita que los buscadores la indexen como página aparte. -->
 <meta name="description" content="Práctica de laboratorio: separa una mezcla de arena, sal y limaduras de hierro con imán, disolución, filtración y evaporación, y cuadra las masas. La saturación aparece al decidir cuánta agua echar. Niveles guiado y libre, 2.º y 3.º de ESO.">
-<link rel="canonical" href="https://simulaciencia.es/simulaciones/practica-mezclas/">
+<link rel="canonical" id="canonical" href="https://simulaciencia.es/simulaciones/practica-mezclas/">
+<script>(function(){var d={"en":"en/simulations/","ca":"ca/simulacions/","eu":"eu/simulazioak/","gl":"gl/simulacions/"}[new URLSearchParams(location.search).get('lang')];if(d)document.getElementById('canonical').href='https://simulaciencia.es/'+d+'practica-mezclas/';})();</script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="css/practica.css">
+<script src="js/i18n-en.js"></script>
+<script src="js/i18n-ca.js"></script>
+<script src="js/i18n-eu.js"></script>
+<script src="js/i18n-gl.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/estadisticas.js" data-sim="sim-practica-mezclas"></script>
 </head>
 <body>
@@ -18,7 +24,7 @@
   <h1>Mezclas: disolver, saturar y separar</h1>
   <span class="etiq">Práctica</span>
   <div class="carril" role="group" aria-label="Nivel" id="nivel"><button data-v="guiada">Guiada</button><button data-v="libre">Libre</button></div>
-  <div class="carril" role="group" aria-label="Curso" id="curso"><button data-v="2">2.º<span class="largo"> ESO</span></button><button data-v="3">3.º<span class="largo"> ESO</span></button></div>
+  <div class="carril" role="group" aria-label="Curso" id="curso"><button data-v="2" data-i18n="curso-2">2.º<span class="largo"> ESO</span></button><button data-v="3" data-i18n="curso-3">3.º<span class="largo"> ESO</span></button></div>
   <label class="sel"><span class="vh">Mezcla</span><select id="mezcla" aria-label="Mezcla"></select></label>
   <div class="esp"></div>
   <button class="ico" id="b-reiniciar" title="Empezar de nuevo" aria-label="Empezar de nuevo">↺</button>

@@ -220,14 +220,14 @@
     if (lab.bal.on) {
       txt(g, x0 + 200, top + 80, 'g', { 'text-anchor': 'start', 'font-size': 17, 'font-weight': 700, fill: '#161d18' });
       el('circle', { cx: x0 + 31, cy: top + 51, r: 3.8, fill: '#161d18', opacity: .9 }, g);
-      if (lab.bal.tara) txt(g, x0 + 24, top + 81, 'TARA', { 'font-size': 11, 'font-weight': 700, fill: '#161d18', 'letter-spacing': -.3 });
+      if (lab.bal.tara) txt(g, x0 + 24, top + 81, _t('TARA'), { 'font-size': 11, 'font-weight': 700, fill: '#161d18', 'letter-spacing': -.3 });
     }
     [['ON', x0 + 220, 'on'], ['TARA', x0 + 274, 'tara']].forEach(function (t) {
-      var k = el('g', { role: 'button', tabindex: 0, 'aria-label': t[0] === 'ON' ? 'Encender o apagar la balanza' : 'Tarar la balanza', 'data-tecla': t[2], style: 'cursor:pointer' }, g);
+      var k = el('g', { role: 'button', tabindex: 0, 'aria-label': t[0] === 'ON' ? _t('Encender o apagar la balanza') : _t('Tarar la balanza'), 'data-tecla': t[2], style: 'cursor:pointer' }, g);
       el('rect', { x: t[1], y: top + 45, width: 48, height: 38, rx: 6, fill: '#0c1115' }, k);
       el('rect', { x: t[1], y: top + 43, width: 48, height: 38, rx: 6, fill: 'url(#gTecla)', stroke: '#005a80', 'stroke-width': 2 }, k);
       el('rect', { x: t[1] + 3, y: top + 45, width: 42, height: 5, rx: 2.5, fill: '#fff', opacity: .9 }, k);
-      txt(k, t[1] + 24, top + 67.5, t[0], { 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#14202b' });
+      txt(k, t[1] + 24, top + 67.5, _t(t[0]), { 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#14202b' });
     });
     txt(g, x0 + 18, top + 17, _t('Máx 200 g'), { 'font-size': 15, fill: '#3a4855' }); txt(g, x0 + 104, top + 17, 'd = 0,01 g', { 'font-size': 15, fill: '#3a4855' });
     el('circle', { cx: x0 + w - 24, cy: top + 12, r: 6.5, fill: '#dcebdf', stroke: '#7f8c97' }, g); el('circle', { cx: x0 + w - 23, cy: top + 11.4, r: 2.1, fill: '#fff', stroke: '#93a79a', 'stroke-width': .5 }, g);

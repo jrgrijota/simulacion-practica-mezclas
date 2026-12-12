@@ -5,7 +5,7 @@
 // Mismo lenguaje que la biblioteca: 2 px = 1 mm, vista frontal, luz arriba a la izquierda.
 (function () {
   'use strict';
-  var NS = 'http://www.w3.org/2000/svg', FAM = 'system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif';
+  var NS = 'http://www.w3.org/2000/svg', FAM = i18n.t("system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif");
   var D = window.BANCO = {};
   function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
   function txt(p, x, y, s, a) { var t = el('text', Object.assign({ x: x, y: y, 'font-family': FAM }, a || {}), p); t.textContent = s; return t; }
@@ -64,7 +64,7 @@
   };
   // cristal cúbico de sal con tres caras
   D.salCubo = function (g, x, y, k, a, op) {
-    var t = el('g', { transform: 'translate(' + n2(x) + ' ' + n2(y) + ') rotate(' + (a | 0) + ')', opacity: op == null ? 1 : op }, g);
+    var t = el('g', { transform: i18n.t("translate({0} {1}) rotate({2})", { 0: n2(x), 1: n2(y), 2: (a | 0) }), opacity: op == null ? 1 : op }, g);
     el('rect', { x: -k / 2, y: -k / 2, width: k, height: k, fill: '#f6fafc', stroke: '#9fb3c2', 'stroke-width': Math.max(.4, k / 14) }, t);
     el('path', { d: 'M' + (-k / 2) + ' ' + (-k / 2) + ' L' + (-k / 2 + k * .28) + ' ' + (-k / 2 - k * .22) + ' L' + (k / 2 + k * .28) + ' ' + (-k / 2 - k * .22) + ' L' + (k / 2) + ' ' + (-k / 2) + ' Z', fill: '#ffffff', stroke: '#b6c7d3', 'stroke-width': Math.max(.3, k / 18) }, t);
     el('path', { d: 'M' + (k / 2) + ' ' + (-k / 2) + ' L' + (k / 2 + k * .28) + ' ' + (-k / 2 - k * .22) + ' L' + (k / 2 + k * .28) + ' ' + (k / 2 - k * .22) + ' L' + (k / 2) + ' ' + (k / 2) + ' Z', fill: '#d9e4eb', stroke: '#b6c7d3', 'stroke-width': Math.max(.3, k / 18) }, t);
@@ -100,19 +100,19 @@
     [[x + 10, y + 10], [x + w - 10, y + 10], [x + 10, y + h - 10], [x + w - 10, y + h - 10]].forEach(function (c) {
       el('circle', { cx: c[0], cy: c[1], r: 4, fill: 'url(#gAcero)', stroke: '#7d8a95', 'stroke-width': .8 }, g); el('line', { x1: c[0] - 2.6, y1: c[1], x2: c[0] + 2.6, y2: c[1], stroke: '#6b7883', 'stroke-width': 1 }, g);
     });
-    txt(g, x + 20, y + 34, 'SOLUBILIDAD EN AGUA', { 'font-size': 15, 'font-weight': 700, 'letter-spacing': 1.2, fill: '#14202b' });
-    txt(g, x + 20, y + 53, 'gramos por 100 g de agua', { 'font-size': 15, fill: '#3a4855' });
+    txt(g, x + 20, y + 34, i18n.t("SOLUBILIDAD EN AGUA"), { 'font-size': 15, 'font-weight': 700, 'letter-spacing': 1.2, fill: '#14202b' });
+    txt(g, x + 20, y + 53, i18n.t("gramos por 100 g de agua"), { 'font-size': 15, fill: '#3a4855' });
     el('line', { x1: x + 16, y1: y + 62, x2: x + w - 16, y2: y + 62, stroke: '#14202b', 'stroke-width': 1.4 }, g);
     txt(g, x + w - 72, y + 80, '20 °C', { 'font-size': 15, 'font-weight': 650, 'text-anchor': 'end', fill: '#14202b' });
     txt(g, x + w - 18, y + 80, '80 °C', { 'font-size': 15, 'font-weight': 650, 'text-anchor': 'end', fill: '#14202b' });
-    [['Sal común', '36', '38', true], ['Azúcar', '204', '362'], ['Nitrato de potasio', '32', '169'], ['Arena', '0', '0'], ['Hierro', '0', '0']].forEach(function (f, i) {
+    [[i18n.t("Sal común"), '36', '38', true], [i18n.t("Azúcar"), '204', '362'], [i18n.t("Nitrato de potasio"), '32', '169'], [i18n.t("Arena"), '0', '0'], [i18n.t("Hierro"), '0', '0']].forEach(function (f, i) {
       var yy = y + 106 + i * 26;
       el('rect', { x: x + 10, y: yy - 18, width: w - 20, height: 24, fill: f[3] ? '#fff2c2' : (i % 2 ? '#fff' : '#f1f4f5'), opacity: f[3] ? .9 : 1 }, g);
       txt(g, x + 18, yy, f[0], { 'font-size': 15, fill: '#1e2b36', 'font-weight': f[3] ? 650 : 400 });
       txt(g, x + w - 72, yy, f[1], { 'font-size': 15, 'text-anchor': 'end', 'font-weight': 650, fill: '#1e2b36' });
       txt(g, x + w - 18, yy, f[2], { 'font-size': 15, 'text-anchor': 'end', fill: '#1e2b36' });
     });
-    txt(g, x + 20, y + h - 18, '100 g de agua ≈ 100 mL', { 'font-size': 15, fill: '#3a4855' });
+    txt(g, x + 20, y + h - 18, i18n.t("100 g de agua ≈ 100 mL"), { 'font-size': 15, fill: '#3a4855' });
   };
 
   // ===== Frasco de la muestra (boca ancha, vidrio; la tapa negra espera al lado) =====
@@ -141,7 +141,7 @@
     for (var k = 0; k < 5; k++) el('line', { x1: cx - 29, y1: ty - 12 + k * 2, x2: cx + 29, y2: ty - 12 + k * 2 + 1, stroke: '#9db3c3', 'stroke-width': .7 }, g);
     el('rect', { x: cx - 30, y: ty + 30, width: 60, height: 46, rx: 2, fill: '#fdfdfb', stroke: '#c9d0d5' }, g);
     el('rect', { x: cx - 30, y: ty + 30, width: 60, height: 8, fill: '#7c2d4f' }, g);
-    txt(g, cx, ty + 55, 'Mezcla', { 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 650, fill: '#14202b' });
+    txt(g, cx, ty + 55, i18n.t("Mezcla"), { 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 650, fill: '#14202b' });
     txt(g, cx, ty + 71, o.id, { 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#14202b' });
     return g;
   };
@@ -219,7 +219,7 @@
     el('line', { x1: x + 16, y1: y - 18, x2: x + 122, y2: y - 18, stroke: '#fff', 'stroke-width': 1.3, opacity: .35 }, g);
     for (var i = 0; i < 6; i++) el('line', { x1: x + 100 + i * 4, y1: y - 15, x2: x + 100 + i * 4, y2: y - 3, stroke: '#000', 'stroke-width': 1, opacity: .35 }, g);   // estriado de agarre
     el('rect', { x: x + 30, y: y - 17, width: 46, height: 12, rx: 1.5, fill: '#f2d33b' }, g);
-    txt(g, x + 53, y - 7.5, 'CLASE 2', { 'font-size': 9, 'font-weight': 700, 'text-anchor': 'middle', fill: '#14202b' });
+    txt(g, x + 53, y - 7.5, i18n.t('CLASE 2'), { 'font-size': 9, 'font-weight': 700, 'text-anchor': 'middle', fill: '#14202b' });
     if (on) { el('circle', { cx: x - 1, cy: y - 11, r: 3.4, fill: '#ff3b2f', filter: 'url(#fBrillo)' }, g); el('circle', { cx: x - 1, cy: y - 11, r: 1.4, fill: '#ffd0cc' }, g); }
   };
 
@@ -255,8 +255,8 @@
     if (led) el('circle', { cx: cx, cy: top + 22, r: 6, fill: '#ff3b2f', opacity: .55, filter: 'url(#fBrillo)' }, g);
     el('circle', { cx: cx, cy: top + 22, r: 3.5, fill: led ? '#ff5142' : '#5b2420', stroke: '#1a0d0b' }, g);
     if (led) el('circle', { cx: cx - 1, cy: top + 21, r: 1.1, fill: '#ffd9d4' }, g);
-    txt(g, cx - 30, top + 46.5, 'CALOR', { 'font-size': 7, 'font-weight': 700, 'letter-spacing': .6, 'text-anchor': 'middle', fill: '#c9d2d9' });
-    txt(g, cx + 30, top + 46.5, 'AGITAR', { 'font-size': 7, 'font-weight': 700, 'letter-spacing': .6, 'text-anchor': 'middle', fill: '#c9d2d9' });
+    txt(g, cx - 30, top + 46.5, i18n.t('CALOR'), { 'font-size': 7, 'font-weight': 700, 'letter-spacing': .6, 'text-anchor': 'middle', fill: '#c9d2d9' });
+    txt(g, cx + 30, top + 46.5, i18n.t('AGITAR'), { 'font-size': 7, 'font-weight': 700, 'letter-spacing': .6, 'text-anchor': 'middle', fill: '#c9d2d9' });
     return g;
   };
   // vapor sobre la cápsula: fuerza 0-1, t en segundos

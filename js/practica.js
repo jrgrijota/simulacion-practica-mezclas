@@ -21,7 +21,8 @@
   const $ = s => document.querySelector(s);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const vaciar = g => { while (g.firstChild) g.removeChild(g.firstChild); };
-  const coma = (v, d) => v.toFixed(d).replace('.', ',').replace('-', '−');
+  const DEC = i18n.lang === 'en' ? '.' : ',';
+  const coma = (v, d) => v.toFixed(d).replace('.', DEC).replace('-', '−');
   const g2 = v => coma(v, 2) + ' g';
   function num(s) { s = String(s).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-'); if (!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
   const comp = (are, sal, fe) => ({ are: are || 0, sal: sal || 0, salR: 0, fe: fe || 0, agua: 0 });
@@ -40,7 +41,7 @@
   })();
   const guiada = () => st.nivel === 'guiada';
   function datos() { const d = guiada() ? MEZCLAS.guiada[st.mez] : MEZCLAS.libre[st.mez]; return { fe: d[0], are: d[1], sal: d[2], tot: d[0] + d[1] + d[2] }; }
-  const nombreMez = (id, nivel) => (nivel || st.nivel) === 'guiada' ? 'Mezcla ' + id : 'Mezcla n.º ' + id;
+  const nombreMez = (id, nivel) => (nivel || st.nivel) === 'guiada' ? i18n.t("Mezcla {0}", { 0: id }) : i18n.t('Mezcla n.º {0}', { 0: id });
   const aguaPeor = () => (datos().are + datos().sal) / SOL;                 // mL si todo lo que no es hierro fuera sal
   const aguaGuion = () => Math.ceil(aguaPeor() / 10) * 10;                    // la que da el guion en 2.º ESO
   const movil = window.matchMedia('(max-width:900px)');
@@ -74,7 +75,7 @@
   const capaLupa = el('g', {}, svg), capaZonas = el('g', {}, svg), capaVisor = el('g', {}, svg);
   function dibujarFondo() {
     vaciar(gFondo);
-    LAB.fondoDisolucion(gFondo, { placas: [{ x: MCX, texto: lab.tubo ? 'Tubo' : 'Mezcla' }, { x: BCX, texto: 'Balanza · división 0,01 g' }, { x: VCX, texto: 'Vaso' }, { x: ECX, texto: 'Filtrado' }, { x: PCX, texto: 'Placa' }, { x: LCX, texto: 'Agua' }] });
+    LAB.fondoDisolucion(gFondo, { placas: [{ x: MCX, texto: lab.tubo ? i18n.t("Tubo") : i18n.t("Mezcla") }, { x: BCX, texto: i18n.t("Balanza · división 0,01 g") }, { x: VCX, texto: i18n.t("Vaso") }, { x: ECX, texto: i18n.t("Filtrado") }, { x: PCX, texto: i18n.t("Placa") }, { x: LCX, texto: i18n.t("Agua") }] });
     D.tabla(gFondo, 18, 18);
   }
   // Piezas: cada una es un <g> que solo se redibuja cuando cambia su firma; moverla es cambiar su transform
@@ -192,10 +193,10 @@
     LAB.vidrioRelojDisolucion(g, { x: 0, y: 0, soluto: 0, enElAire: aire });
   }
   function dibGafas(g) {
-    const on = lab.epi, k = el('g', { 'data-tecla': 'epi', role: 'button', tabindex: 0, 'aria-pressed': on, 'aria-label': on ? 'Quitarse las gafas' : 'Ponerse las gafas', style: 'cursor:pointer' }, g), w = on ? 170 : 184;
+    const on = lab.epi, k = el('g', { 'data-tecla': 'epi', role: 'button', tabindex: 0, 'aria-pressed': on, 'aria-label': on ? i18n.t("Quitarse las gafas") : i18n.t("Ponerse las gafas"), style: 'cursor:pointer' }, g), w = on ? 170 : 184;
     el('rect', { x: 14, y: 292, width: w, height: 32, rx: 16, fill: on ? '#f0faf4' : '#fff', 'fill-opacity': .95, stroke: on ? '#b9dcc8' : '#005a80', 'stroke-width': on ? 1 : 2 }, k);
     el('path', { d: 'M29 301h22v4c0 3-2 5-5 5-2.5 0-3.5-2-6-2s-3.5 2-6 2c-3 0-5-2-5-5z', fill: 'none', stroke: on ? '#17663f' : '#005a80', 'stroke-width': 2 }, k);
-    txt(k, 62, 313.5, on ? 'Gafas puestas' : 'Ponte las gafas', { 'font-size': 15, 'font-weight': 650, fill: on ? '#17663f' : '#005a80' });
+    txt(k, 62, 313.5, on ? i18n.t("Gafas puestas") : i18n.t("Ponte las gafas"), { 'font-size': 15, 'font-weight': 650, fill: on ? '#17663f' : '#005a80' });
   }
 
   // ===== Posiciones de lo que se mueve =====
@@ -216,7 +217,7 @@
       if (a && a.tipo === 'volcarFrasco') { const u = Math.sin(Math.PI * clamp((now - a.t0) / a.dur, 0, 1)); tr = tras(BCX + 78 - MCX, PLATO - 128 - APOYO + 100) + ' rotate(' + (-118 * Math.min(1, u * 1.5)).toFixed(1) + ' ' + MCX + ' ' + (APOYO - 100) + ')'; }
       pieza('frasco', 'f' + masa(f).toFixed(2) + enMano('frasco'), enMano('frasco') || (a && a.tipo === 'volcarFrasco'), g => { if (!enMano('frasco') && !a) D.sombra(g, MCX, APOYO, 80, .26); D.frasco(g, MCX, APOYO, { id: st.mez, m: f, clip: 'cMu' }); }, tr);
     }
-    pieza('balanza', [lab.bal.on, lectura(), lab.bal.tara !== 0, lab.epi].join(), false, g => { LAB.balanzaDisolucion(g, { x: BCX, y: APOYO, lectura: lectura(), encendida: lab.bal.on, tarada: lab.bal.tara !== 0 }); dibGafas(g); });
+    pieza('balanza', [lab.bal.on, lectura(), lab.bal.tara !== 0, lab.epi].join(), false, g => { LAB.balanzaDisolucion(g, { x: BCX, y: APOYO, lectura: lectura(), encendida: lab.bal.on, tarada: lab.bal.tara !== 0, textos: { 'Máx 200 g': i18n.t('Máx 200 g'), TARA: i18n.t('TARA'), 'Encender o apagar la balanza': i18n.t('Encender o apagar la balanza'), 'Tarar la balanza': i18n.t('Tarar la balanza') } }); dibGafas(g); });
     pieza('placa', [lab.placa.mando, Math.round(lab.placa.tp * 2)].join(), false, g => { D.placa(g, PCX, APOYO, lab.placa); });
     // erlenmeyer (en su sitio o volcándose en la cápsula)
     let trE = tras(ECX, APOYO), erlMano = enMano('erlen'), ang = 0;
@@ -265,7 +266,7 @@
     pieza('vidrio', [lab.vid.en, masa(lab.vid.c).toFixed(3), lab.vid.c.fe.toFixed(3), lab.vid.c.agua.toFixed(1), enMano('vidrio')].join(), enMano('vidrio') || !!(a && a.tipo === 'volcarVidrio'), g => dibVidrio(g, enMano('vidrio')), trVi);
     // frasco lavador
     const lm = enMano('lavador'), pl = pos('lavador', LCX, APOYO), tip = { x: pl.x + LAV_PUNTA.x, y: pl.y + LAV_PUNTA.y }, ch = lab.chorro;
-    pieza('lavador', Math.round(lab.lav / 5), lm, g => LAB.frascoLavadorDisolucion(g, { x: 0, y: 0, agua: lab.lav }), tras(pl.x, pl.y) + (ch ? ' rotate(-16 ' + LAV_PUNTA.x + ' ' + LAV_PUNTA.y + ')' : ''));
+    pieza('lavador', Math.round(lab.lav / 5), lm, g => LAB.frascoLavadorDisolucion(g, { x: 0, y: 0, agua: lab.lav, textos: { AGUA: i18n.t('AGUA'), destilada: i18n.t('destilada') } }), tras(pl.x, pl.y) + (ch ? ' rotate(-16 ' + LAV_PUNTA.x + ' ' + LAV_PUNTA.y + ')' : ''));
     // bolsa e imán
     const si = sitioIman(), pi = pos('iman', si.x, si.y), bm = enMano('bolsa'), pb = im.bolsa ? pi : im.en === 'vidrio' ? si : pos('bolsa', BOLX, FRENTE), aireI = enMano('iman') || im.en === 'vidrio';
     pieza('bolsa', [im.bolsa, lab.bolsa.dentro.toFixed(2), im.feB.toFixed(2), aireI, bm].join(), (im.bolsa && enMano('iman')) || bm, g => { D.bolsa(g, 0, 0, lab.bolsa.dentro, aireI || bm); if (im.feB > 0.004) D.barbas(g, 0, 0, im.feB, 3); }, tras(pb.x, pb.y));
@@ -326,7 +327,7 @@
     vaciar(capaLupa); vaciar(capaVisor);
     const C = lupaC();
     visorG = el('g', {}, capaVisor);
-    lupaG = LAB.lupaHooke(capaLupa, { x: C.x, y: C.y, radio: C.r, flecha: false, titulo: movil.matches ? '' : undefined, contenido: (gi, cx, cy, r) => {
+    lupaG = LAB.lupaHooke(capaLupa, { x: C.x, y: C.y, radio: C.r, flecha: false, titulo: movil.matches ? '' : i18n.t('VISTA AMPLIADA ×5'), contenido: (gi, cx, cy, r) => {
       el('rect', { x: cx - r, y: cy - r, width: 2 * r, height: 2 * r, fill: '#e9eef2' }, gi);
       usoG = el('g', {}, gi);
       ['fondo', 'escena', 'mano'].forEach(id => { const u = el('use', { href: '#' + id }, usoG); u.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#' + id); });
@@ -336,14 +337,14 @@
   function dibujarLupa() {
     if (!usoG) return;
     const C = lupaC(), vz = lab.visor, hz = C.r / LUPA.z;
-    usoG.setAttribute('transform', 'scale(' + LUPA.z + ') translate(' + (-vz.x).toFixed(1) + ' ' + (-vz.y).toFixed(1) + ')');
+    usoG.setAttribute('transform', i18n.t("scale({0}) translate({1} {2})", { 0: LUPA.z, 1: (-vz.x).toFixed(1), 2: (-vz.y).toFixed(1) }));
     vaciar(visorG);
     const dx = vz.x - C.x, dy = vz.y - C.y, dist = Math.hypot(dx, dy);
     if (dist > C.r + hz) {   // tirantes desde el recuadro hasta la lente
       const nx = -dy / dist, ny = dx / dist;
       [[1, -1], [-1, 1]].forEach(s => { el('line', { x1: vz.x + s[0] * nx * hz, y1: vz.y + s[0] * ny * hz, x2: C.x + s[0] * nx * C.r * .96 + dx / dist * C.r * .28, y2: C.y + s[0] * ny * C.r * .96 + dy / dist * C.r * .28, stroke: '#14202b', 'stroke-width': .9, opacity: .8 }, visorG); });
     }
-    const k = el('g', { id: 'visor', role: 'slider', tabindex: 0, 'aria-label': 'Recuadro de la vista ampliada: arrástralo sobre lo que quieras mirar', style: 'cursor:grab' }, visorG);
+    const k = el('g', { id: 'visor', role: 'slider', tabindex: 0, 'aria-label': i18n.t("Recuadro de la vista ampliada: arrástralo sobre lo que quieras mirar"), style: 'cursor:grab' }, visorG);
     el('rect', { x: vz.x - hz, y: vz.y - hz, width: 2 * hz, height: 2 * hz, rx: 3, fill: 'none', stroke: 'transparent', 'stroke-width': 12, 'pointer-events': 'stroke' }, k);   // se coge por el marco o por el asa; por dentro se puede coger el material
     el('rect', { x: vz.x - hz, y: vz.y - hz, width: 2 * hz, height: 2 * hz, rx: 3, fill: 'none', stroke: '#fff', 'stroke-width': 3.4, opacity: .8, 'pointer-events': 'none' }, k);
     el('rect', { x: vz.x - hz, y: vz.y - hz, width: 2 * hz, height: 2 * hz, rx: 3, fill: 'none', stroke: '#005a80', 'stroke-width': 1.8, 'pointer-events': 'none' }, k);
@@ -365,7 +366,7 @@
   function zonas() {
     vaciar(capaZonas);
     if (drag && drag.mov) return;
-    const z = (k, x, y, w, h, cur) => el('rect', { x: x, y: y, width: w, height: h, fill: 'transparent', 'data-arr': k, style: 'cursor:' + (cur || 'grab') }, capaZonas);
+    const z = (k, x, y, w, h, cur) => el('rect', { x: x, y: y, width: w, height: h, fill: 'transparent', 'data-arr': k, style: i18n.t("cursor:{0}", { 0: (cur || 'grab') }) }, capaZonas);
     const im = lab.iman, e = lab.emb, se = sitioEmb(), sv = sitioVid(), sc = sitioCap(), si = sitioIman();
     if (!lab.tubo && masa(lab.frasco) > 0.5) z('frasco', MCX - 38, APOYO - 116, 76, 116);
     z('lavador', LCX - 60, APOYO - 250, 120, 250); z('lavador', LCX - 96, APOYO - 312, 96, 70);
@@ -386,17 +387,17 @@
   const chip = $('#chip'), pistaN = $('#pista');
   function actualizarChip() {
     let s = null, mal = false; const v = lab.vaso, c = lab.cap, L = lab.laser;
-    if (lab.rebosa > tSim) { s = 'El líquido rebosa el papel'; mal = true; }
-    else if (lab.salta > tSim) { s = 'La sal salta: baja el calor'; mal = true; }
-    else if (enMano('laser') && L.visto === 'leche') s = 'En el tubo con leche el haz se ve';
-    else if (enMano('laser') && L.visto === 'claro') s = 'El haz apenas se ve en el filtrado';
-    else if (enMano('laser') && L.visto === 'turbio') { s = 'El haz se ve en el filtrado'; mal = true; }
-    else if (enMano('iman') && lab.captando) s = 'Las limaduras saltan al imán';
-    else if (c.en === 'placa' && (c.vol > 0.05 || c.hum > 0.01) && lab.placa.tp > 0.8) s = 'Evaporando · reloj: ' + Math.round(lab.placa.minEvap) + ' min';
-    else if (lab.papel.en === 'placa' && lab.papel.c.agua > 0.05 && lab.placa.tp > 0.5) s = 'La arena se seca';
-    else if (v.vw > 2 && v.c.sal > 0.05 && v.salD >= SOL * v.vw * .985 && !v.vertido) { s = 'Quedan cristales sin disolver'; mal = true; }
-    else if (v.vw > 2 && v.c.sal > 0.05 && !v.vertido) { s = 'Remueve con la varilla'; mal = true; }
-    else if (lab.bal.on && masaPlato() > 0 && !drag) s = 'Balanza estable';
+    if (lab.rebosa > tSim) { s = i18n.t("El líquido rebosa el papel"); mal = true; }
+    else if (lab.salta > tSim) { s = i18n.t("La sal salta: baja el calor"); mal = true; }
+    else if (enMano('laser') && L.visto === 'leche') s = i18n.t("En el tubo con leche el haz se ve");
+    else if (enMano('laser') && L.visto === 'claro') s = i18n.t("El haz apenas se ve en el filtrado");
+    else if (enMano('laser') && L.visto === 'turbio') { s = i18n.t("El haz se ve en el filtrado"); mal = true; }
+    else if (enMano('iman') && lab.captando) s = i18n.t("Las limaduras saltan al imán");
+    else if (c.en === 'placa' && (c.vol > 0.05 || c.hum > 0.01) && lab.placa.tp > 0.8) s = i18n.t("Evaporando · reloj: {0} min", { 0: Math.round(lab.placa.minEvap) });
+    else if (lab.papel.en === 'placa' && lab.papel.c.agua > 0.05 && lab.placa.tp > 0.5) s = i18n.t("La arena se seca");
+    else if (v.vw > 2 && v.c.sal > 0.05 && v.salD >= SOL * v.vw * .985 && !v.vertido) { s = i18n.t("Quedan cristales sin disolver"); mal = true; }
+    else if (v.vw > 2 && v.c.sal > 0.05 && !v.vertido) { s = i18n.t("Remueve con la varilla"); mal = true; }
+    else if (lab.bal.on && masaPlato() > 0 && !drag) s = i18n.t("Balanza estable");
     chip.hidden = !s; if (s) { const t = (mal ? '! ' : '✓ ') + s; if (chip.textContent !== t) chip.textContent = t; chip.classList.toggle('mal', mal); }
   }
 
@@ -409,25 +410,25 @@
 
   // ===== Acciones =====
   function teclaBalanza(t) {
-    if (t === 'epi') { lab.epi = !lab.epi; if (lab.epi) aviso('bien', 'Gafas puestas. Al final de la evaporación la sal salta.'); return; }
+    if (t === 'epi') { lab.epi = !lab.epi; if (lab.epi) aviso('bien', i18n.t("Gafas puestas. Al final de la evaporación la sal salta.")); return; }
     if (t === 'on') { lab.bal.on = !lab.bal.on; lab.bal.tara = 0; }
     else if (lab.bal.on) {
       lab.bal.tara = masaPlato();
-      if (guiada()) { if (lab.vid.en === 'plato' && pasoActual() === 1 && contVid() === 0) aviso('bien', 'Tarado: la balanza marca 0,00 g con el vidrio de reloj encima. Lo que eches ahora es solo mezcla.'); else if (lab.cap.en === 'plato' && contCap() === 0) aviso('bien', 'Tarado con la cápsula vacía. Cuando vuelva con la sal, la balanza dará solo la masa de la sal.'); }
+      if (guiada()) { if (lab.vid.en === 'plato' && pasoActual() === 1 && contVid() === 0) aviso('bien', i18n.t("Tarado: la balanza marca 0,00 g con el vidrio de reloj encima. Lo que eches ahora es solo mezcla.")); else if (lab.cap.en === 'plato' && contCap() === 0) aviso('bien', i18n.t("Tarado con la cápsula vacía. Cuando vuelva con la sal, la balanza dará solo la masa de la sal.")); }
     }
     todo();
   }
   function animar(tipo, dur, extra, fin) { lab.anim = Object.assign({ tipo: tipo, t0: tSim, dur: dur, fin: fin }, extra || {}); }
   function volcarFrasco() {
-    if (lab.vid.en !== 'plato') { aviso('mal', 'Pon antes el vidrio de reloj en el plato de la balanza: la mezcla se pesa sobre él.'); return; }
-    animar('volcarFrasco', 1.1, null, () => { mover(lab.frasco, lab.vid.c, 1); lab.vid.dePapel = false; if (guiada() && !lab.bal.on) aviso('mal', 'La balanza está apagada: pulsa ON. Y recuerda que sin tarar pesa también el vidrio de reloj.'); });
+    if (lab.vid.en !== 'plato') { aviso('mal', i18n.t("Pon antes el vidrio de reloj en el plato de la balanza: la mezcla se pesa sobre él.")); return; }
+    animar('volcarFrasco', 1.1, null, () => { mover(lab.frasco, lab.vid.c, 1); lab.vid.dePapel = false; if (guiada() && !lab.bal.on) aviso('mal', i18n.t("La balanza está apagada: pulsa ON. Y recuerda que sin tarar pesa también el vidrio de reloj.")); });
   }
   function volcarVidrio() {
     const c = lab.vid.c;
-    if (lab.emb.en === 'vaso') { aviso('mal', 'El embudo está apoyado en el vaso. Llévalo antes al erlenmeyer.'); return; }
+    if (lab.emb.en === 'vaso') { aviso('mal', i18n.t("El embudo está apoyado en el vaso. Llévalo antes al erlenmeyer.")); return; }
     if (masa(c) < 0.005) return;
-    if (guiada() && c.fe > 0.02 && c.are > 0.5 && !lab.avisos.feQueda) { lab.avisos.feQueda = 1; aviso('mal', 'Mira la mezcla con la lupa antes de volcarla: quedan limaduras. Si las vuelcas, acabarán con la arena. (Vuelve a arrastrar el vidrio si quieres volcarla así.)'); return; }
-    animar('volcarVidrio', .8, null, () => { if (c.are < 0.05 && c.fe > 0.02 && guiada()) aviso('mal', 'Has echado el hierro al vaso: se irá con la arena.'); mover(c, lab.vaso.c, 1); lab.vid.en = lab.cap.en === 'plato' ? 'mesa' : 'plato'; lab.vaso.vertido = false; });
+    if (guiada() && c.fe > 0.02 && c.are > 0.5 && !lab.avisos.feQueda) { lab.avisos.feQueda = 1; aviso('mal', i18n.t("Mira la mezcla con la lupa antes de volcarla: quedan limaduras. Si las vuelcas, acabarán con la arena. (Vuelve a arrastrar el vidrio si quieres volcarla así.)")); return; }
+    animar('volcarVidrio', .8, null, () => { if (c.are < 0.05 && c.fe > 0.02 && guiada()) aviso('mal', i18n.t("Has echado el hierro al vaso: se irá con la arena.")); mover(c, lab.vaso.c, 1); lab.vid.en = lab.cap.en === 'plato' ? 'mesa' : 'plato'; lab.vaso.vertido = false; });
   }
   function trasvasar(q) {   // q mL del vaso al papel de filtro
     const v = lab.vaso, e = lab.emb, f = q / v.vw, tarde = clamp((12 - (v.vw - q)) / 12, 0, 1), fs = f * (v.susp + (1 - v.susp) * tarde) * .88;
@@ -438,11 +439,11 @@
   let filtradoPrevio = false;
   function trasvaseCapsula(de) {
     const c = lab.cap, r = lab.erl, q = Math.min(r.vol, CAP_ML - c.vol);
-    if (lab.emb.en === 'erlen') { aviso('mal', 'Quita antes el embudo del erlenmeyer: puedes apoyarlo en el vaso.'); return; }
-    if (c.en !== 'placa') { aviso('mal', 'La cápsula no está en la placa.'); return; }
+    if (lab.emb.en === 'erlen') { aviso('mal', i18n.t("Quita antes el embudo del erlenmeyer: puedes apoyarlo en el vaso.")); return; }
+    if (c.en !== 'placa') { aviso('mal', i18n.t("La cápsula no está en la placa.")); return; }
     if (r.vol < 0.3) return;
-    if (q < 0.5) { aviso('mal', 'La cápsula está llena. Espera a que se evapore parte del agua y vuelve a llenarla.'); return; }
-    animar('trasvase', 1.9, { de: de, q: q, v0: r.vol, s0: r.sal, a0: r.are, c0: c.vol }, () => { if (lab.erl.vol < 0.6) { lab.erl.vol = 0; } if (guiada() && lab.erl.vol > 1) unaVez('porciones', 'info', 'La cápsula es pequeña: se llena, se deja evaporar y se vuelve a llenar hasta acabar el filtrado.'); });
+    if (q < 0.5) { aviso('mal', i18n.t("La cápsula está llena. Espera a que se evapore parte del agua y vuelve a llenarla.")); return; }
+    animar('trasvase', 1.9, { de: de, q: q, v0: r.vol, s0: r.sal, a0: r.are, c0: c.vol }, () => { if (lab.erl.vol < 0.6) { lab.erl.vol = 0; } if (guiada() && lab.erl.vol > 1) unaVez('porciones', 'info', i18n.t("La cápsula es pequeña: se llena, se deja evaporar y se vuelve a llenar hasta acabar el filtrado.")); });
   }
 
   // ===== Simulación: lo que pasa con el tiempo =====
@@ -463,27 +464,27 @@
     if (enMano('lavador')) {
       const T = { x: LCX + drag.x - drag.x0 + LAV_PUNTA.x, y: APOYO + drag.y - drag.y0 + LAV_PUNTA.y };
       if (e.en !== 'vaso' && Math.abs(T.x - VCX) < 44 && T.y > VTOP - 260 && T.y < VTOP + 14) {
-        if (v.vw < 118) { const q = 7 * dt; v.vw += q; lab.lav -= q; v.aguaEchada += q; v.susp = Math.max(v.susp, .25); } else unaVez('lleno', 'mal', 'El vaso está lleno.');
+        if (v.vw < 118) { const q = 7 * dt; v.vw += q; lab.lav -= q; v.aguaEchada += q; v.susp = Math.max(v.susp, .25); } else unaVez('lleno', 'mal', i18n.t("El vaso está lleno."));
         lab.chorro = { y: APOYO - 8 - v.vw * 1.02 };
       } else if (e.en === 'erlen' && e.papel && Math.abs(T.x - ECX) < 46 && T.y > BOCA - 200 && T.y < BOCA + 16) {
         const q = 5 * dt; e.pool += q; lab.lav -= q; if (lab.vaso.vertido) e.enjAgua += q; lab.chorro = { y: BOCA + 22 };
-      } else if (c.en === 'placa' && Math.abs(T.x - PCX) < 54 && T.y > PLACA_Y - 190 && T.y < PLACA_Y - 16) { unaVez('aguaCap', 'mal', 'Si echas agua a la cápsula, tendrás que evaporarla también.'); const q = 5 * dt; if (c.vol < CAP_ML) { c.vol += q; lab.lav -= q; } lab.chorro = { y: PLACA_Y - 26 }; }
+      } else if (c.en === 'placa' && Math.abs(T.x - PCX) < 54 && T.y > PLACA_Y - 190 && T.y < PLACA_Y - 16) { unaVez('aguaCap', 'mal', i18n.t("Si echas agua a la cápsula, tendrás que evaporarla también.")); const q = 5 * dt; if (c.vol < CAP_ML) { c.vol += q; lab.lav -= q; } lab.chorro = { y: PLACA_Y - 26 }; }
     }
     // verter del vaso al papel: sale lo que queda por encima del pico
     lab.flujo = 0;
     if (enMano('vaso') && drag.pin) {
       const cap = Math.max(capVaso(drag.ang), PELICULA);
-      if (v.vw > cap + 0.01) { const q = Math.min((v.vw - cap) * (1 - Math.exp(-dt * 6)), 40 * dt); lab.flujo = q / dt; if (e.en === 'erlen' && e.papel) trasvasar(q); else { v.vw -= q; unaVez('sinPapel', 'mal', 'Estás vertiendo sin papel de filtro.'); r.vol += q; } }
+      if (v.vw > cap + 0.01) { const q = Math.min((v.vw - cap) * (1 - Math.exp(-dt * 6)), 40 * dt); lab.flujo = q / dt; if (e.en === 'erlen' && e.papel) trasvasar(q); else { v.vw -= q; unaVez('sinPapel', 'mal', i18n.t("Estás vertiendo sin papel de filtro.")); r.vol += q; } }
     }
     // el papel filtra: gotea al erlenmeyer; si se llena, rebosa entre el papel y el vidrio y arrastra arena fina
     if (e.papel && e.en === 'erlen') {
       const cap = capPapel(), ret = retenido();
-      if (e.pool > cap) { const ex = e.pool - cap, f = ex / e.pool, ar = Math.min(e.c.are * .5, 0.035 * ex); e.pool = cap; r.vol += ex; r.sal += e.poolSal * f; e.poolSal *= 1 - f; e.c.are -= ar; r.are += ar; e.rebosado += ex; lab.rebosa = tSim + 1.2; unaVez('rebosa', 'mal', 'Has vertido demasiado deprisa: el líquido ha rebosado el papel y ha pasado sin filtrar, con arena fina. Vierte despacio y sin llegar al borde del papel.'); }
+      if (e.pool > cap) { const ex = e.pool - cap, f = ex / e.pool, ar = Math.min(e.c.are * .5, 0.035 * ex); e.pool = cap; r.vol += ex; r.sal += e.poolSal * f; e.poolSal *= 1 - f; e.c.are -= ar; r.are += ar; e.rebosado += ex; lab.rebosa = tSim + 1.2; unaVez('rebosa', 'mal', i18n.t("Has vertido demasiado deprisa: el líquido ha rebosado el papel y ha pasado sin filtrar, con arena fina. Vierte despacio y sin llegar al borde del papel.")); }
       if (e.c.sal > 0 && e.pool > 0.3) { const d = Math.min(e.c.sal, Math.max(0, SOL * e.pool - e.poolSal) * (1 - Math.exp(-dt * .7))); e.c.sal -= d; e.poolSal += d; }
       if (e.pool > ret) { const q = Math.min(e.pool - ret, (2 + 3.5 * (1 - Math.min(1, e.c.are / 9))) * clamp((e.pool - ret) / 3, .2, 1) * dt), f = q / e.pool; e.pool -= q; r.vol += q; r.sal += e.poolSal * f; e.poolSal *= 1 - f; }
-      if (r.vol > ERL.max - 4) { r.vol = ERL.max - 4; unaVez('erlLleno', 'mal', 'El erlenmeyer está lleno: has usado demasiada agua.'); }
+      if (r.vol > ERL.max - 4) { r.vol = ERL.max - 4; unaVez('erlLleno', 'mal', i18n.t("El erlenmeyer está lleno: has usado demasiada agua.")); }
     }
-    const fh = filtradoHecho(); if (fh && !filtradoPrevio && guiada()) { if (lab.vaso.decanto > 8) unaVez('decanta', 'bien', 'Has dejado reposar la arena y has vertido primero el líquido claro: eso es decantar. Así el papel no se atasca.'); } filtradoPrevio = fh || filtradoPrevio;
+    const fh = filtradoHecho(); if (fh && !filtradoPrevio && guiada()) { if (lab.vaso.decanto > 8) unaVez('decanta', 'bien', i18n.t("Has dejado reposar la arena y has vertido primero el líquido claro: eso es decantar. Así el papel no se atasca.")); } filtradoPrevio = fh || filtradoPrevio;
     if (!lab.tubo && r.vol > 5 && masa(lab.frasco) < 0.5 && !enMano('frasco') && (!guiada() || pasoActual() >= 5)) { lab.tubo = true; dibujarFondo(); if (lab.visor.x < 90) lab.visor.y = Math.min(lab.visor.y, APOYO - 30); }
     // placa: el plato tarda en calentarse y en enfriarse
     pl.tp += clamp(pl.mando - pl.tp, -1.0 * dt, 1.5 * dt);
@@ -495,11 +496,11 @@
       if (c.sal > 0.3 && pl.tp > 2.5 && ((c.vol > 0 && c.vol < 2) || (c.vol === 0 && c.hum > 0))) {   // la sal casi seca crepita y salta
         const d = Math.min(c.sal * .2, 0.05 * (pl.tp - 2.5) * dt); c.sal -= d; lab.saltado += d; lab.salta = tSim + .8;
         if (Math.random() < dt * 14) { const dx = (Math.random() * 2 - 1); (lab.saltos = lab.saltos || []).push({ x: PCX + dx * 30, y: PLACA_Y - 28, vx: dx * 90, h: .6 + Math.random() * .8, t0: tSim }); if (lab.motas.length < 60) lab.motas.push([PCX + dx * 125 + (dx > 0 ? 20 : -20), FRENTE - 2 + Math.random() * 6, Math.round(Math.random() * 90)]); }
-        unaVez('salta', 'mal', 'La sal está saltando fuera de la cápsula: baja el calor. Lo que salta ya no se pesa.');
+        unaVez('salta', 'mal', i18n.t("La sal está saltando fuera de la cápsula: baja el calor. Lo que salta ya no se pesa."));
       }
     }
     const pp = lab.papel;
-    if (pp.en === 'placa' && pl.tp > 0.5 && masa(pp.c) > 0) { pp.c.agua = Math.max(0, pp.c.agua - 0.28 * pl.tp * dt); if (pl.tp > 4.2) { pp.quemado = Math.min(1, pp.quemado + dt * .25); unaVez('quema', 'mal', 'Demasiado calor: el papel se está tostando. Para secar basta calor suave.'); } }
+    if (pp.en === 'placa' && pl.tp > 0.5 && masa(pp.c) > 0) { pp.c.agua = Math.max(0, pp.c.agua - 0.28 * pl.tp * dt); if (pl.tp > 4.2) { pp.quemado = Math.min(1, pp.quemado + dt * .25); unaVez('quema', 'mal', i18n.t("Demasiado calor: el papel se está tostando. Para secar basta calor suave.")); } }
     // imán: las limaduras saltan cuando pasa cerca de la mezcla
     lab.captando = false;
     if (enMano('iman') && !lab.imanSale && lab.vid.c.fe > 0) {
@@ -508,7 +509,7 @@
         const cerca = clamp(1 - (s.y - 14 - cy) / 56, .15, 1), d = lab.vid.c.fe * (1 - Math.exp(-dt * 2.6 * cerca));
         lab.vid.c.fe -= d; if (lab.vid.c.fe < 0.004) { im[im.bolsa ? 'feB' : 'feN'] += lab.vid.c.fe; lab.vid.c.fe = 0; }
         im[im.bolsa ? 'feB' : 'feN'] += d; lab.captando = true;
-        if (!im.bolsa) unaVez('sinBolsa', 'mal', 'Las limaduras se pegan al imán y no hay forma de soltarlas todas. Con el imán dentro de la bolsa, basta sacarlo para que caigan.');
+        if (!im.bolsa) unaVez('sinBolsa', 'mal', i18n.t("Las limaduras se pegan al imán y no hay forma de soltarlas todas. Con el imán dentro de la bolsa, basta sacarlo para que caigan."));
       }
     }
     // láser: cuánto tiempo se ha mirado cada cosa
@@ -532,19 +533,19 @@
   let arrVisor = null, pan = null;
   function empezarArr(k) {
     const im = lab.iman, e = lab.emb;
-    if (k === 'vaso') { if (e.en === 'vaso') { aviso('mal', 'El embudo está apoyado en el vaso.'); drag = null; return; } if (lab.varilla === 'vaso') lab.varilla = 'mesa'; }
-    else if (k === 'erlen') { if (e.en === 'erlen') { aviso('mal', 'Para mover el erlenmeyer, quita antes el embudo: puedes apoyarlo en el vaso.'); drag = null; return; } }
-    else if (k === 'frasco') { if (guiada() && pasoActual() === 0) { aviso('mal', 'Antes de volcarla, mira la mezcla con la lupa y contesta en el cuaderno.'); drag = null; return; } }
-    else if (k === 'embudo') { if (e.pool > retenido() + 0.6) { aviso('mal', 'Espera a que termine de gotear.'); drag = null; return; } }
+    if (k === 'vaso') { if (e.en === 'vaso') { aviso('mal', i18n.t("El embudo está apoyado en el vaso.")); drag = null; return; } if (lab.varilla === 'vaso') lab.varilla = 'mesa'; }
+    else if (k === 'erlen') { if (e.en === 'erlen') { aviso('mal', i18n.t("Para mover el erlenmeyer, quita antes el embudo: puedes apoyarlo en el vaso.")); drag = null; return; } }
+    else if (k === 'frasco') { if (guiada() && pasoActual() === 0) { aviso('mal', i18n.t("Antes de volcarla, mira la mezcla con la lupa y contesta en el cuaderno.")); drag = null; return; } }
+    else if (k === 'embudo') { if (e.pool > retenido() + 0.6) { aviso('mal', i18n.t("Espera a que termine de gotear.")); drag = null; return; } }
     else if (k === 'papel') {
-      if (lab.papel.en === 'embudo') { if (e.pool > retenido() + 0.6) { aviso('mal', 'Espera a que termine de gotear.'); drag = null; return; } drag.de = 'embudo'; }
+      if (lab.papel.en === 'embudo') { if (e.pool > retenido() + 0.6) { aviso('mal', i18n.t("Espera a que termine de gotear.")); drag = null; return; } drag.de = 'embudo'; }
       else drag.de = 'placa';
     }
     else if (k === 'iman' && im.en === 'vidrio') {   // se saca el imán de la bolsa: las limaduras caen
       im.bolsa = false; drag.x0 = drag.x; drag.y0 = drag.y; const fe = im.feB; lab.vid.c.fe += fe; im.feB = 0; lab.imanSale = true;
-      if (guiada()) aviso(lab.vid.c.are > 0.5 ? 'mal' : 'bien', lab.vid.c.are > 0.5 ? 'Las limaduras han vuelto a caer en la mezcla. Pasa antes la arena y la sal al vaso y suelta el hierro en el vidrio de reloj vacío.' : 'Sin el imán dentro, las limaduras caen de la bolsa al vidrio de reloj. Ya puedes pesar el hierro.');
+      if (guiada()) aviso(lab.vid.c.are > 0.5 ? 'mal' : 'bien', lab.vid.c.are > 0.5 ? i18n.t("Las limaduras han vuelto a caer en la mezcla. Pasa antes la arena y la sal al vaso y suelta el hierro en el vidrio de reloj vacío.") : i18n.t("Sin el imán dentro, las limaduras caen de la bolsa al vidrio de reloj. Ya puedes pesar el hierro."));
     }
-    else if (k === 'capsula' && lab.cap.en === 'placa' && lab.placa.tp > 3 && lab.cap.vol > 1) unaVez('quemas', 'mal', 'Cuidado: la cápsula está muy caliente. En el laboratorio se coge con pinzas.');
+    else if (k === 'capsula' && lab.cap.en === 'placa' && lab.placa.tp > 3 && lab.cap.vol > 1) unaVez('quemas', 'mal', i18n.t("Cuidado: la cápsula está muy caliente. En el laboratorio se coge con pinzas."));
     else if (k === 'lavador' || k === 'laser') { /* se llevan en la mano */ }
   }
   function finArr() {
@@ -559,52 +560,52 @@
       if (sobre(x, y, VCX, VTOP - 10, 80, 90)) volcarVidrio();
       else if (enPlato(x, y)) { if (c.en === 'plato') c.en = 'mesa'; vd.en = 'plato'; }
       else if (!im.bolsa && sobre(x, y, BOLX + 52, FRENTE - 20, 90, 60) && vd.c.fe > 0) {
-        if (vd.c.are > 0.3) aviso('mal', 'En el vidrio hay arena además de hierro.'); else { lab.bolsa.dentro += vd.c.fe; vd.c.fe = 0; if (guiada()) aviso('bien', 'El hierro queda guardado en la bolsa y el vidrio de reloj, libre.'); }
+        if (vd.c.are > 0.3) aviso('mal', i18n.t("En el vidrio hay arena además de hierro.")); else { lab.bolsa.dentro += vd.c.fe; vd.c.fe = 0; if (guiada()) aviso('bien', i18n.t("El hierro queda guardado en la bolsa y el vidrio de reloj, libre.")); }
       }
       else if (y > APOYO - 110 && vd.en === 'plato' && c.en !== 'mesa') vd.en = 'mesa';
     }
     else if (k === 'capsula') {
-      if (enPlato(d.x, d.y) && c.en !== 'plato') { if (vd.en === 'plato') { if (im.en === 'vidrio') { aviso('mal', 'Sobre el vidrio de reloj está la bolsa con el imán.'); todo(); return; } vd.en = 'mesa'; } c.en = 'plato'; }
-      else if (enPlaca(d.x, d.y) && c.en !== 'placa') { const pp = lab.papel; if (pp.en === 'placa' && masa(pp.c) > 0) aviso('mal', 'La placa está ocupada por el papel con la arena.'); else { if (pp.en === 'placa') pp.en = 'fuera'; c.en = 'placa'; } }
+      if (enPlato(d.x, d.y) && c.en !== 'plato') { if (vd.en === 'plato') { if (im.en === 'vidrio') { aviso('mal', i18n.t("Sobre el vidrio de reloj está la bolsa con el imán.")); todo(); return; } vd.en = 'mesa'; } c.en = 'plato'; }
+      else if (enPlaca(d.x, d.y) && c.en !== 'placa') { const pp = lab.papel; if (pp.en === 'placa' && masa(pp.c) > 0) aviso('mal', i18n.t("La placa está ocupada por el papel con la arena.")); else { if (pp.en === 'placa') pp.en = 'fuera'; c.en = 'placa'; } }
     }
     else if (k === 'iman') {
       const s = sitioVid();
       if (lab.imanSale) { lab.imanSale = false; im.en = 'mesa'; }   // imán fuera: la bolsa vuelve a su sitio
-      else if (!im.bolsa && sobre(d.x, d.y, BOLX + 52, FRENTE - 12, 80, 46)) { if (lab.bolsa.dentro > 0) aviso('mal', 'En la bolsa ya está guardado el hierro.'); else { im.bolsa = true; im.feB = 0; if (guiada() && im.feN > 0.05) aviso('mal', 'El imán entra en la bolsa con las limaduras que ya tenía pegadas.'); } }
+      else if (!im.bolsa && sobre(d.x, d.y, BOLX + 52, FRENTE - 12, 80, 46)) { if (lab.bolsa.dentro > 0) aviso('mal', i18n.t("En la bolsa ya está guardado el hierro.")); else { im.bolsa = true; im.feB = 0; if (guiada() && im.feN > 0.05) aviso('mal', i18n.t("El imán entra en la bolsa con las limaduras que ya tenía pegadas.")); } }
       else if (sobre(d.x, d.y, s.x, s.y - 20, 100, 60)) {
         if (im.bolsa && im.feB > 0.004 && vd.c.are > 0.3) { /* con la mezcla aún en el vidrio, la bolsa vuelve a la mesa con el hierro pegado */ }
-        else if (im.bolsa && im.feB > 0.004) { im.en = 'vidrio'; if (guiada()) aviso('info', 'La bolsa descansa sobre el vidrio de reloj. Ahora tira del imán para sacarlo de la bolsa.'); }
-        else if (!im.bolsa && im.feN > 0.02 && !im.rascado) { im.rascado = true; const q = im.feN * .7; im.feN -= q; vd.c.fe += q; aviso('mal', 'Rascando el imán caen algunas limaduras, pero ' + g2(im.feN) + ' siguen pegados. Faltarán en el balance.'); }
+        else if (im.bolsa && im.feB > 0.004) { im.en = 'vidrio'; if (guiada()) aviso('info', i18n.t("La bolsa descansa sobre el vidrio de reloj. Ahora tira del imán para sacarlo de la bolsa.")); }
+        else if (!im.bolsa && im.feN > 0.02 && !im.rascado) { im.rascado = true; const q = im.feN * .7; im.feN -= q; vd.c.fe += q; aviso('mal', i18n.t("Rascando el imán caen algunas limaduras, pero {0} siguen pegados. Faltarán en el balance.", { 0: g2(im.feN) })); }
       }
     }
-    else if (k === 'bolsa') { if (sobre(d.x, d.y, IMX + 52, FRENTE - 12, 90, 50) && im.en === 'mesa') { if (lab.bolsa.dentro > 0) aviso('mal', 'En la bolsa ya está guardado el hierro.'); else im.bolsa = true; } }
+    else if (k === 'bolsa') { if (sobre(d.x, d.y, IMX + 52, FRENTE - 12, 90, 50) && im.en === 'mesa') { if (lab.bolsa.dentro > 0) aviso('mal', i18n.t("En la bolsa ya está guardado el hierro.")); else im.bolsa = true; } }
     else if (k === 'varilla') lab.varilla = Math.abs(d.x - VCX) < 70 && d.y < APOYO - 10 && e.en !== 'vaso' ? 'vaso' : 'mesa';
     else if (k === 'vaso') { if (d.pin) animar('volverVaso', .45, { de: { x: T_EMB.x - PICO.x, y: T_EMB.y - PICO.y } }); }
     else if (k === 'embudo') {
-      if (sobre(d.x, d.y, VCX, VTOP - 20, 80, 110) && e.en !== 'vaso') { if (lab.vaso.vw > 60) aviso('mal', 'El vaso está muy lleno para apoyar el embudo.'); else { e.en = 'vaso'; if (lab.varilla === 'vaso') lab.varilla = 'mesa'; } }
+      if (sobre(d.x, d.y, VCX, VTOP - 20, 80, 110) && e.en !== 'vaso') { if (lab.vaso.vw > 60) aviso('mal', i18n.t("El vaso está muy lleno para apoyar el embudo.")); else { e.en = 'vaso'; if (lab.varilla === 'vaso') lab.varilla = 'mesa'; } }
       else if (sobre(d.x, d.y, ECX, BOCA, 80, 120) && e.en !== 'erlen') e.en = 'erlen';
     }
     else if (k === 'papel') {
       const pp = lab.papel, s = sitioVid();
       if (d.de === 'embudo') {
         if (enPlaca(d.x, d.y)) {
-          if (c.en === 'placa') aviso('mal', 'La placa está ocupada por la cápsula. Llévala antes a la balanza.');
-          else if (pp.en === 'fuera') aviso('mal', 'Ese papel ya está usado.');
-          else { e.papel = false; pp.en = 'placa'; pp.c = e.c; e.c = comp(); pp.c.salR += e.poolSal; pp.c.agua += e.pool; pp.agua0 = Math.max(.5, pp.c.agua); e.pool = 0; e.poolSal = 0; if (guiada()) aviso('info', 'El papel se abre sobre la placa con la arena mojada (oscura). Calor suave hasta que se aclare.'); }
-        } else if (sobre(d.x, d.y, s.x, s.y - 20, 100, 60)) aviso('mal', 'La arena está empapada: sécala antes sobre la placa, con el papel abierto.');
+          if (c.en === 'placa') aviso('mal', i18n.t("La placa está ocupada por la cápsula. Llévala antes a la balanza."));
+          else if (pp.en === 'fuera') aviso('mal', i18n.t("Ese papel ya está usado."));
+          else { e.papel = false; pp.en = 'placa'; pp.c = e.c; e.c = comp(); pp.c.salR += e.poolSal; pp.c.agua += e.pool; pp.agua0 = Math.max(.5, pp.c.agua); e.pool = 0; e.poolSal = 0; if (guiada()) aviso('info', i18n.t("El papel se abre sobre la placa con la arena mojada (oscura). Calor suave hasta que se aclare.")); }
+        } else if (sobre(d.x, d.y, s.x, s.y - 20, 100, 60)) aviso('mal', i18n.t("La arena está empapada: sécala antes sobre la placa, con el papel abierto."));
       } else if (sobre(d.x, d.y, s.x, s.y - 20, 110, 70)) {
-        if (masa(vd.c) > 0.02) aviso('mal', vd.c.fe > 0.02 ? 'En el vidrio de reloj está el hierro. Guárdalo antes en la bolsa: arrastra el vidrio hasta ella.' : 'El vidrio de reloj no está vacío.');
-        else if (masa(pp.c) > 0) { const pega = pp.c.agua > 0.3 ? .06 : .004; mover(pp.c, pp.pegado, pega); pp.pegado.agua = 0; mover(pp.c, vd.c, 1); vd.dePapel = true; if (guiada()) aviso(vd.c.agua > 0.15 ? 'mal' : 'bien', vd.c.agua > 0.15 ? 'La arena sigue húmeda: está oscura, se queda pegada al papel y pesa de más.' : 'La arena seca resbala del papel al vidrio de reloj.'); }
+        if (masa(vd.c) > 0.02) aviso('mal', vd.c.fe > 0.02 ? i18n.t("En el vidrio de reloj está el hierro. Guárdalo antes en la bolsa: arrastra el vidrio hasta ella.") : i18n.t("El vidrio de reloj no está vacío."));
+        else if (masa(pp.c) > 0) { const pega = pp.c.agua > 0.3 ? .06 : .004; mover(pp.c, pp.pegado, pega); pp.pegado.agua = 0; mover(pp.c, vd.c, 1); vd.dePapel = true; if (guiada()) aviso(vd.c.agua > 0.15 ? 'mal' : 'bien', vd.c.agua > 0.15 ? i18n.t("La arena sigue húmeda: está oscura, se queda pegada al papel y pesa de más.") : i18n.t("La arena seca resbala del papel al vidrio de reloj.")); }
       }
     }
     else if (k === 'erlen') { if (sobre(d.x, d.y, PCX - 30, PLACA_Y - 60, 110, 130)) trasvaseCapsula({ x: ECX + d.x - d.x0, y: APOYO + Math.min(0, d.y - d.y0) }); }
     todo();
   }
   function mando(k, dx, dy) {   // girar un mando de la placa: arrastrar hacia la derecha o hacia arriba sube
-    if (k === 'agitar') { unaVez('agitar', 'info', 'Ese mando es el del agitador magnético. Hoy no se usa: se remueve con la varilla.'); return; }
+    if (k === 'agitar') { unaVez('agitar', 'info', i18n.t("Ese mando es el del agitador magnético. Hoy no se usa: se remueve con la varilla.")); return; }
     const n = clamp(Math.round(drag.m0 + (dx - dy) / 14), 0, 6);
     if (n === lab.placa.mando) return;
-    if (n > 0 && !lab.epi && guiada()) { unaVez('gafas', 'mal', 'Antes de encender la placa, ponte las gafas: toca «Ponte las gafas».'); lab.avisos.gafas = 0; return; }
+    if (n > 0 && !lab.epi && guiada()) { unaVez('gafas', 'mal', i18n.t("Antes de encender la placa, ponte las gafas: toca «Ponte las gafas».")); lab.avisos.gafas = 0; return; }
     if (n > 0 && !lab.epi) lab.sinGafas = true;
     lab.placa.mando = n;
   }
@@ -638,7 +639,7 @@
     const d = drag, e = lab.emb, gx = d.x0 - VCX, gy = d.y0 - APOYO, u = { x: gx - PICO.x, y: gy - PICO.y }, lu = Math.hypot(u.x, u.y);
     const base = { x: VCX + d.x - d.x0, y: APOYO + Math.min(0, d.y - d.y0) }, pico = { x: base.x + PICO.x, y: base.y + PICO.y };
     if (!d.pin) {
-      if (e.en === 'erlen' && Math.hypot(pico.x - T_EMB.x, pico.y - T_EMB.y) < 34) { d.pin = true; d.ang = 0; if (guiada()) unaVez('pin', 'info', 'El pico del vaso se apoya en el embudo. Sube la mano poco a poco para inclinarlo: cuanto más lo inclinas, más deprisa cae.'); }
+      if (e.en === 'erlen' && Math.hypot(pico.x - T_EMB.x, pico.y - T_EMB.y) < 34) { d.pin = true; d.ang = 0; if (guiada()) unaVez('pin', 'info', i18n.t("El pico del vaso se apoya en el embudo. Sube la mano poco a poco para inclinarlo: cuanto más lo inclinas, más deprisa cae.")); }
       return;
     }
     const dist = Math.hypot(d.x - T_EMB.x, d.y - T_EMB.y);
@@ -663,14 +664,14 @@
   function pasos() {
     const t3 = st.curso === 3, ag = aguaGuion();
     return [
-      ['Mirar la mezcla con la lupa', 'Arrastra el recuadro azul (cógelo por su asa) hasta el frasco: la vista ampliada enseña lo que hay debajo. ¿Se distinguen sus componentes?'],
-      ['Pesar la mezcla', 'Enciende la balanza (ON) y pulsa TARA con el vidrio de reloj en el plato: así solo cuenta la mezcla. Después lleva el frasco hasta el vidrio para volcarla.'],
-      ['Sacar el hierro con el imán y pesarlo', 'Mete el imán en la bolsa y pásalo por encima de la mezcla. Vuelca la arena y la sal en el vaso, deja la bolsa sobre el vidrio de reloj y tira del imán: el hierro cae. ¿Por qué la bolsa? Sin ella las limaduras no se sueltan.'],
-      ['Disolver la sal en agua', t3 ? '¿Cuánta agua? Mira la tabla: si no basta, la sal se queda con la arena. Calcula el peor caso (como si todo fuera sal), échala con el frasco lavador y remueve con la varilla.' : 'Echa unos ' + ag + ' mL de agua con el frasco lavador (mira las marcas del vaso) y remueve con la varilla. Con menos agua no cabe toda la sal: la disolución se satura y la sal se queda con la arena.'],
-      ['Filtrar la arena', 'Guarda el hierro en la bolsa (lleva el vidrio hasta ella). Lleva el vaso hasta apoyar su pico en el embudo y sube la mano para inclinarlo. Vierte despacio y sin pasar del borde del papel. El filtrado es el líquido que atraviesa el papel. Enjuaga el vaso y la arena dos veces con poca agua.'],
-      ['Comprobar el filtrado con el láser', 'Lleva el láser primero al tubo con agua y unas gotas de leche y después al filtrado. Si se ve el haz, hay partículas: se ha colado arena fina.'],
-      ['Evaporar el agua y pesar la sal', 'Tara la cápsula vacía y devuélvela a la placa. Apoya el embudo en el vaso, lleva el erlenmeyer hasta la cápsula y gira el mando CALOR. La cápsula se llena varias veces. Calor suave al final: la sal casi seca salta.'],
-      ['Secar y pesar la arena; cuadrar las masas', 'Lleva el papel a la placa (calor suave) hasta que la arena se aclare. Tara el vidrio de reloj vacío y lleva el papel hasta él: la arena seca resbala.']
+      [i18n.t("Mirar la mezcla con la lupa"), i18n.t("Arrastra el recuadro azul (cógelo por su asa) hasta el frasco: la vista ampliada enseña lo que hay debajo. ¿Se distinguen sus componentes?")],
+      [i18n.t("Pesar la mezcla"), i18n.t("Enciende la balanza (ON) y pulsa TARA con el vidrio de reloj en el plato: así solo cuenta la mezcla. Después lleva el frasco hasta el vidrio para volcarla.")],
+      [i18n.t("Sacar el hierro con el imán y pesarlo"), i18n.t("Mete el imán en la bolsa y pásalo por encima de la mezcla. Vuelca la arena y la sal en el vaso, deja la bolsa sobre el vidrio de reloj y tira del imán: el hierro cae. ¿Por qué la bolsa? Sin ella las limaduras no se sueltan.")],
+      [i18n.t("Disolver la sal en agua"), t3 ? i18n.t("¿Cuánta agua? Mira la tabla: si no basta, la sal se queda con la arena. Calcula el peor caso (como si todo fuera sal), échala con el frasco lavador y remueve con la varilla.") : i18n.t("Echa unos {0} mL de agua con el frasco lavador (mira las marcas del vaso) y remueve con la varilla. Con menos agua no cabe toda la sal: la disolución se satura y la sal se queda con la arena.", { 0: ag })],
+      [i18n.t("Filtrar la arena"), i18n.t("Guarda el hierro en la bolsa (lleva el vidrio hasta ella). Lleva el vaso hasta apoyar su pico en el embudo y sube la mano para inclinarlo. Vierte despacio y sin pasar del borde del papel. El filtrado es el líquido que atraviesa el papel. Enjuaga el vaso y la arena dos veces con poca agua.")],
+      [i18n.t("Comprobar el filtrado con el láser"), i18n.t("Lleva el láser primero al tubo con agua y unas gotas de leche y después al filtrado. Si se ve el haz, hay partículas: se ha colado arena fina.")],
+      [i18n.t("Evaporar el agua y pesar la sal"), i18n.t("Tara la cápsula vacía y devuélvela a la placa. Apoya el embudo en el vaso, lleva el erlenmeyer hasta la cápsula y gira el mando CALOR. La cápsula se llena varias veces. Calor suave al final: la sal casi seca salta.")],
+      [i18n.t("Secar y pesar la arena; cuadrar las masas"), i18n.t("Lleva el papel a la placa (calor suave) hasta que la arena se aclare. Tara el vidrio de reloj vacío y lleva el papel hasta él: la arena seca resbala.")]
     ];
   }
   function pasoActual() {
@@ -691,43 +692,43 @@
     if (!guiada() || !cu) return '';
     const p = pasoActual(), v = lab.vaso, im = lab.iman, vd = lab.vid, c = lab.cap, e = lab.emb, pp = lab.papel, mano = '✋ ';
     if (drag && drag.mov) {
-      if (drag.tipo === 'vaso') return drag.pin ? (lab.flujo > 0.05 ? 'Despacio: que el líquido no llegue al borde del papel' : mano + 'Sube la mano para inclinar el vaso') : e.en === 'erlen' ? mano + 'Acerca el pico del vaso al borde del embudo' : '';
-      if (drag.tipo === 'iman') return im.bolsa ? (vd.c.fe > 0.004 ? mano + 'Pasa el imán por encima de la mezcla' : im.feB > 0 ? mano + 'Suéltalo sobre el vidrio de reloj' : '') : lab.imanSale ? '' : mano + 'Llévalo hasta la bolsa';
-      if (drag.tipo === 'laser') return lab.tubo ? 'Láser: el haz sale hacia la izquierda' : '';
+      if (drag.tipo === 'vaso') return drag.pin ? (lab.flujo > 0.05 ? i18n.t("Despacio: que el líquido no llegue al borde del papel") : i18n.t("{0}Sube la mano para inclinar el vaso", { 0: mano })) : e.en === 'erlen' ? i18n.t("{0}Acerca el pico del vaso al borde del embudo", { 0: mano }) : '';
+      if (drag.tipo === 'iman') return im.bolsa ? (vd.c.fe > 0.004 ? i18n.t("{0}Pasa el imán por encima de la mezcla", { 0: mano }) : im.feB > 0 ? i18n.t("{0}Suéltalo sobre el vidrio de reloj", { 0: mano }) : '') : lab.imanSale ? '' : i18n.t("{0}Llévalo hasta la bolsa", { 0: mano });
+      if (drag.tipo === 'laser') return lab.tubo ? i18n.t("Láser: el haz sale hacia la izquierda") : '';
       return '';
     }
-    if (p === 0) return lab.mirada < .5 ? mano + 'Arrastra el recuadro azul hasta el frasco de la mezcla' : 'Contesta en el cuaderno: ¿qué aspecto tiene?';
-    if (p === 1) return !lab.bal.on ? 'Pulsa ON en la balanza' : contVid() < 1 && lab.bal.tara === 0 ? 'Pulsa TARA: el vidrio de reloj no cuenta' : masa(lab.frasco) > 1 ? mano + 'Lleva el frasco hasta el vidrio de reloj para volcar la mezcla' : 'Apunta la masa de la mezcla en el cuaderno';
+    if (p === 0) return lab.mirada < .5 ? i18n.t("{0}Arrastra el recuadro azul hasta el frasco de la mezcla", { 0: mano }) : i18n.t("Contesta en el cuaderno: ¿qué aspecto tiene?");
+    if (p === 1) return !lab.bal.on ? i18n.t("Pulsa ON en la balanza") : contVid() < 1 && lab.bal.tara === 0 ? i18n.t("Pulsa TARA: el vidrio de reloj no cuenta") : masa(lab.frasco) > 1 ? i18n.t("{0}Lleva el frasco hasta el vidrio de reloj para volcar la mezcla", { 0: mano }) : i18n.t("Apunta la masa de la mezcla en el cuaderno");
     if (p === 2) {
-      if (vd.c.fe > 0.004 && vd.c.are > 0.5) return !im.bolsa && im.feN < .01 ? mano + 'Mete el imán en la bolsa: arrástralo hasta ella' : mano + 'Pasa el imán por encima de la mezcla, despacio';
-      if (vd.c.are > 0.5) return mano + 'Lleva el vidrio de reloj hasta el vaso para volcar la arena y la sal';
-      if (im.en === 'vidrio') return mano + 'Tira del imán para sacarlo de la bolsa';
-      if (im.feB > 0.004) return mano + 'Deja la bolsa con el imán sobre el vidrio de reloj';
-      if (vd.en !== 'plato') return mano + 'Lleva el vidrio de reloj al plato de la balanza';
-      return 'Apunta la masa del hierro y calcula la de arena + sal';
+      if (vd.c.fe > 0.004 && vd.c.are > 0.5) return !im.bolsa && im.feN < .01 ? i18n.t("{0}Mete el imán en la bolsa: arrástralo hasta ella", { 0: mano }) : i18n.t("{0}Pasa el imán por encima de la mezcla, despacio", { 0: mano });
+      if (vd.c.are > 0.5) return i18n.t("{0}Lleva el vidrio de reloj hasta el vaso para volcar la arena y la sal", { 0: mano });
+      if (im.en === 'vidrio') return i18n.t("{0}Tira del imán para sacarlo de la bolsa", { 0: mano });
+      if (im.feB > 0.004) return i18n.t("{0}Deja la bolsa con el imán sobre el vidrio de reloj", { 0: mano });
+      if (vd.en !== 'plato') return i18n.t("{0}Lleva el vidrio de reloj al plato de la balanza", { 0: mano });
+      return i18n.t("Apunta la masa del hierro y calcula la de arena + sal");
     }
-    if (p === 3) return st.curso === 3 && !cu.vnec.ok ? 'Calcula con la tabla cuánta agua hace falta' : v.vw < 3 ? mano + 'Acerca el frasco lavador al vaso para echar agua' : v.c.sal > 0.05 ? (v.salD >= SOL * v.vw * .985 ? mano + 'Acerca el frasco lavador para echar más agua' : mano + 'Remueve: mueve la varilla a un lado y a otro') : 'Apunta el agua que has echado (marcas del vaso)';
-    if (p === 4) return v.vw > 1.4 ? mano + 'Lleva el vaso hasta apoyar su pico en el embudo' : e.pool > retenido() + 0.3 ? 'Espera a que termine de gotear' : '';
-    if (p === 5) return lab.laser.tubo < .4 ? mano + 'Lleva el láser hasta el tubo con leche (a su derecha)' : lab.laser.filt < .4 ? mano + 'Ahora, el láser a la derecha del erlenmeyer' : 'Contesta en el cuaderno: ¿cómo es el filtrado?';
+    if (p === 3) return st.curso === 3 && !cu.vnec.ok ? i18n.t("Calcula con la tabla cuánta agua hace falta") : v.vw < 3 ? i18n.t("{0}Acerca el frasco lavador al vaso para echar agua", { 0: mano }) : v.c.sal > 0.05 ? (v.salD >= SOL * v.vw * .985 ? i18n.t("{0}Acerca el frasco lavador para echar más agua", { 0: mano }) : i18n.t("{0}Remueve: mueve la varilla a un lado y a otro", { 0: mano })) : i18n.t("Apunta el agua que has echado (marcas del vaso)");
+    if (p === 4) return v.vw > 1.4 ? i18n.t("{0}Lleva el vaso hasta apoyar su pico en el embudo", { 0: mano }) : e.pool > retenido() + 0.3 ? i18n.t("Espera a que termine de gotear") : '';
+    if (p === 5) return lab.laser.tubo < .4 ? i18n.t("{0}Lleva el láser hasta el tubo con leche (a su derecha)", { 0: mano }) : lab.laser.filt < .4 ? i18n.t("{0}Ahora, el láser a la derecha del erlenmeyer", { 0: mano }) : i18n.t("Contesta en el cuaderno: ¿cómo es el filtrado?");
     if (p === 6) {
-      if (todoEvaporado() && c.hum < 0.01) return c.en === 'plato' ? 'Apunta la masa de la sal' : mano + 'Lleva la cápsula a la balanza';
-      if (c.sal + c.vol < 0.05 && lab.bal.tara !== CAP_M && c.en === 'placa' && lab.erl.vol > 1) return mano + 'Lleva la cápsula vacía a la balanza y pulsa TARA';
-      if (c.en === 'plato') return lab.bal.tara === CAP_M + 0 && contCap() === 0 ? mano + 'Devuelve la cápsula a la placa' : contCap() === 0 ? 'Pulsa TARA con la cápsula vacía' : mano + 'Devuelve la cápsula a la placa';
-      if (e.en === 'erlen' && lab.erl.vol > 0.6) return mano + 'Apoya el embudo en el vaso para liberar el erlenmeyer';
-      if (c.vol < 1 && lab.erl.vol > 0.6) return mano + 'Lleva el erlenmeyer hasta la cápsula para llenarla';
-      if (lab.placa.mando === 0 && c.vol > 0) return mano + 'Gira el mando CALOR: arrástralo hacia la derecha';
-      if (lab.erl.vol < 0.6 && c.vol < 4 && lab.placa.mando > 2) return 'Queda poca agua: baja el calor';
-      return lab.erl.vol > 0.6 && c.vol < CAP_ML - 6 ? mano + 'Puedes rellenar la cápsula con el erlenmeyer' : '';
+      if (todoEvaporado() && c.hum < 0.01) return c.en === 'plato' ? i18n.t("Apunta la masa de la sal") : i18n.t("{0}Lleva la cápsula a la balanza", { 0: mano });
+      if (c.sal + c.vol < 0.05 && lab.bal.tara !== CAP_M && c.en === 'placa' && lab.erl.vol > 1) return i18n.t("{0}Lleva la cápsula vacía a la balanza y pulsa TARA", { 0: mano });
+      if (c.en === 'plato') return lab.bal.tara === CAP_M + 0 && contCap() === 0 ? i18n.t("{0}Devuelve la cápsula a la placa", { 0: mano }) : contCap() === 0 ? i18n.t("Pulsa TARA con la cápsula vacía") : i18n.t("{0}Devuelve la cápsula a la placa", { 0: mano });
+      if (e.en === 'erlen' && lab.erl.vol > 0.6) return i18n.t("{0}Apoya el embudo en el vaso para liberar el erlenmeyer", { 0: mano });
+      if (c.vol < 1 && lab.erl.vol > 0.6) return i18n.t("{0}Lleva el erlenmeyer hasta la cápsula para llenarla", { 0: mano });
+      if (lab.placa.mando === 0 && c.vol > 0) return i18n.t("{0}Gira el mando CALOR: arrástralo hacia la derecha", { 0: mano });
+      if (lab.erl.vol < 0.6 && c.vol < 4 && lab.placa.mando > 2) return i18n.t("Queda poca agua: baja el calor");
+      return lab.erl.vol > 0.6 && c.vol < CAP_ML - 6 ? i18n.t("{0}Puedes rellenar la cápsula con el erlenmeyer", { 0: mano }) : '';
     }
     if (p === 7) {
-      if (cu.mare.ok) return 'Suma las masas' + (st.curso === 3 ? ' y calcula los porcentajes' : '');
-      if (vd.dePapel) return vd.en === 'plato' ? 'Apunta la masa de la arena' : mano + 'Lleva el vidrio de reloj al plato de la balanza';
-      if (pp.en === 'embudo') return c.en === 'placa' ? mano + 'Deja la cápsula en la balanza y lleva el papel a la placa' : mano + 'Lleva el papel de filtro del embudo a la placa';
-      if (pp.c.agua > 0.05) return lab.placa.mando === 0 ? mano + 'Calor suave para secar la arena' : 'La arena se aclara al secarse';
-      if (vd.c.fe > 0.02) return mano + 'Guarda el hierro en la bolsa: lleva el vidrio hasta ella';
-      if (vd.en !== 'plato') return mano + 'Lleva el vidrio de reloj al plato (la cápsula le deja sitio) y pulsa TARA';
-      if (Math.abs(lab.bal.tara - VID_M) > 0.005) return 'Pulsa TARA con el vidrio de reloj vacío';
-      return mano + 'Lleva el papel hasta el vidrio de reloj: la arena resbala';
+      if (cu.mare.ok) return i18n.t("Suma las masas{0}", { 0: (st.curso === 3 ? i18n.t(" y calcula los porcentajes") : '') });
+      if (vd.dePapel) return vd.en === 'plato' ? i18n.t("Apunta la masa de la arena") : i18n.t("{0}Lleva el vidrio de reloj al plato de la balanza", { 0: mano });
+      if (pp.en === 'embudo') return c.en === 'placa' ? i18n.t("{0}Deja la cápsula en la balanza y lleva el papel a la placa", { 0: mano }) : i18n.t("{0}Lleva el papel de filtro del embudo a la placa", { 0: mano });
+      if (pp.c.agua > 0.05) return lab.placa.mando === 0 ? i18n.t("{0}Calor suave para secar la arena", { 0: mano }) : i18n.t("La arena se aclara al secarse");
+      if (vd.c.fe > 0.02) return i18n.t("{0}Guarda el hierro en la bolsa: lleva el vidrio hasta ella", { 0: mano });
+      if (vd.en !== 'plato') return i18n.t("{0}Lleva el vidrio de reloj al plato (la cápsula le deja sitio) y pulsa TARA", { 0: mano });
+      if (Math.abs(lab.bal.tara - VID_M) > 0.005) return i18n.t("Pulsa TARA con el vidrio de reloj vacío");
+      return i18n.t("{0}Lleva el papel hasta el vidrio de reloj: la arena resbala", { 0: mano });
     }
     return '';
   }
@@ -744,84 +745,84 @@
     c.ok = false; c.rara = false;
     if (c.v === '') return;
     const mal = s => { c.rara = true; tecnico('mal', s); }, bien = s => { c.ok = true; tecnico('bien', s); };
-    if (isNaN(v)) return mal('Escribe solo el número, con coma decimal. La unidad ya está al lado.');
+    if (isNaN(v)) return mal(i18n.t("Escribe solo el número, con coma decimal. La unidad ya está al lado."));
     if (id === 'mmez') {
-      if (lab.vid.en !== 'plato' || contVid() < 1 || masa(lab.frasco) > 1) return mal('Para pesar la mezcla tiene que estar sobre el vidrio de reloj, en el plato de la balanza.');
-      if (!lab.bal.on) return mal('La balanza está apagada: pulsa ON.');
-      if (cerca(v, contVid(), 0.011)) { lab.snap.mmez = contVid(); return bien(cerca(L, contVid(), 0.011) ? 'Bien: la masa de la mezcla, con los dos decimales de la balanza.' : 'Bien restado: la balanza no estaba tarada y marcaba también el vidrio de reloj.'); }
-      if (cerca(v, contVid() + VID_M, 0.011)) return mal('Esa masa incluye el vidrio de reloj: no pulsaste TARA con él vacío. El vidrio pesa ' + g2(VID_M) + ': réstalo.');
-      return mal('No coincide con la balanza. Copia la lectura con sus dos decimales.');
+      if (lab.vid.en !== 'plato' || contVid() < 1 || masa(lab.frasco) > 1) return mal(i18n.t("Para pesar la mezcla tiene que estar sobre el vidrio de reloj, en el plato de la balanza."));
+      if (!lab.bal.on) return mal(i18n.t("La balanza está apagada: pulsa ON."));
+      if (cerca(v, contVid(), 0.011)) { lab.snap.mmez = contVid(); return bien(cerca(L, contVid(), 0.011) ? i18n.t("Bien: la masa de la mezcla, con los dos decimales de la balanza.") : i18n.t("Bien restado: la balanza no estaba tarada y marcaba también el vidrio de reloj.")); }
+      if (cerca(v, contVid() + VID_M, 0.011)) return mal(i18n.t("Esa masa incluye el vidrio de reloj: no pulsaste TARA con él vacío. El vidrio pesa {0}: réstalo.", { 0: g2(VID_M) }));
+      return mal(i18n.t("No coincide con la balanza. Copia la lectura con sus dos decimales."));
     }
     if (id === 'mfe') {
       const vc = lab.vid.c;
-      if (lab.vid.en !== 'plato' || vc.fe < 0.01) return mal('Para pesar el hierro tiene que estar en el vidrio de reloj, sobre el plato.');
-      if (lab.iman.en === 'vidrio') return mal('Sobre el vidrio están también la bolsa y el imán: tira del imán para sacarlo.');
-      if (vc.are + vc.sal > 0.05) return mal('En el vidrio hay arena y sal además de hierro. Vuélcalas antes en el vaso.');
-      if (cerca(v, vc.fe, 0.011)) { lab.snap.mfe = vc.fe; return bien('Bien: esa es la masa del hierro que has separado.' + (lab.iman.feN > 0.05 ? ' (Parte sigue pegada al imán.)' : '')); }
-      if (cerca(v, vc.fe + VID_M, 0.011) || cerca(v, L, 0.011)) return mal('La balanza no marca solo el hierro: revisa la tara. El vidrio de reloj pesa ' + g2(VID_M) + '.');
-      return mal('No coincide con la balanza.');
+      if (lab.vid.en !== 'plato' || vc.fe < 0.01) return mal(i18n.t("Para pesar el hierro tiene que estar en el vidrio de reloj, sobre el plato."));
+      if (lab.iman.en === 'vidrio') return mal(i18n.t("Sobre el vidrio están también la bolsa y el imán: tira del imán para sacarlo."));
+      if (vc.are + vc.sal > 0.05) return mal(i18n.t("En el vidrio hay arena y sal además de hierro. Vuélcalas antes en el vaso."));
+      if (cerca(v, vc.fe, 0.011)) { lab.snap.mfe = vc.fe; return bien(i18n.t("Bien: esa es la masa del hierro que has separado.{0}", { 0: (lab.iman.feN > 0.05 ? i18n.t(" (Parte sigue pegada al imán.)") : '') })); }
+      if (cerca(v, vc.fe + VID_M, 0.011) || cerca(v, L, 0.011)) return mal(i18n.t("La balanza no marca solo el hierro: revisa la tara. El vidrio de reloj pesa {0}.", { 0: g2(VID_M) }));
+      return mal(i18n.t("No coincide con la balanza."));
     }
     if (id === 'mas') {
-      if (!cu.mmez.ok || !cu.mfe.ok) return mal('Antes hacen falta la masa de la mezcla y la del hierro.');
-      if (cerca(v, num(cu.mmez.v) - num(cu.mfe.v), 0.011)) return bien('Bien: lo que no es hierro es arena y sal, ' + coma(num(cu.mmez.v), 2) + ' − ' + coma(num(cu.mfe.v), 2) + '.');
-      return mal('Lo que queda al quitar el hierro: masa de la mezcla menos masa del hierro.');
+      if (!cu.mmez.ok || !cu.mfe.ok) return mal(i18n.t("Antes hacen falta la masa de la mezcla y la del hierro."));
+      if (cerca(v, num(cu.mmez.v) - num(cu.mfe.v), 0.011)) return bien(i18n.t("Bien: lo que no es hierro es arena y sal, {0} − {1}.", { 0: coma(num(cu.mmez.v), 2), 1: coma(num(cu.mfe.v), 2) }));
+      return mal(i18n.t("Lo que queda al quitar el hierro: masa de la mezcla menos masa del hierro."));
     }
     if (id === 'vnec') {
       const mas = num(cu.mas.v), obj = mas / SOL;
-      if (!cu.mas.ok) return mal('Antes calcula la masa de arena + sal.');
-      if (cerca(v, obj, 1)) return bien('Bien: si los ' + coma(mas, 2) + ' g fueran todos sal harían falta ' + coma(obj, 1) + ' mL (36 g por cada 100). Con esa agua seguro que se disuelve toda.');
-      if (cerca(v, mas / 0.38, .8)) return mal('Has usado la solubilidad a 80 °C. El agua del frasco lavador está a 20 °C: 36 g por cada 100 g de agua.');
-      if (cerca(v, mas * SOL, .5)) return mal('Al revés: 36 g de sal necesitan 100 g de agua, así que ' + coma(mas, 2) + ' g necesitan ' + coma(mas, 2) + ' · 100 / 36.');
-      if (cerca(v, 100, .5)) return mal('100 mL disuelven hasta 36 g de sal. ¿Cuánta agua hace falta para ' + coma(mas, 2) + ' g?');
-      return mal('No sabes cuánta sal hay, así que ponte en el peor caso: que los ' + coma(mas, 2) + ' g fueran todos sal. Cada 36 g necesitan 100 g de agua (100 mL).');
+      if (!cu.mas.ok) return mal(i18n.t("Antes calcula la masa de arena + sal."));
+      if (cerca(v, obj, 1)) return bien(i18n.t("Bien: si los {0} g fueran todos sal harían falta {1} mL (36 g por cada 100). Con esa agua seguro que se disuelve toda.", { 0: coma(mas, 2), 1: coma(obj, 1) }));
+      if (cerca(v, mas / 0.38, .8)) return mal(i18n.t("Has usado la solubilidad a 80 °C. El agua del frasco lavador está a 20 °C: 36 g por cada 100 g de agua."));
+      if (cerca(v, mas * SOL, .5)) return mal(i18n.t("Al revés: 36 g de sal necesitan 100 g de agua, así que {0} g necesitan {1} · 100 / 36.", { 0: coma(mas, 2), 1: coma(mas, 2) }));
+      if (cerca(v, 100, .5)) return mal(i18n.t("100 mL disuelven hasta 36 g de sal. ¿Cuánta agua hace falta para {0} g?", { 0: coma(mas, 2) }));
+      return mal(i18n.t("No sabes cuánta sal hay, así que ponte en el peor caso: que los {0} g fueran todos sal. Cada 36 g necesitan 100 g de agua (100 mL).", { 0: coma(mas, 2) }));
     }
     if (id === 'vecho') {
-      if (lab.vaso.vertido) { c.ok = true; return tecnico('info', 'Ya has empezado a verter, así que el vaso no tiene toda el agua que echaste. Queda apuntado lo que has escrito.'); }
-      if (lab.vaso.vw < 1) return mal('Todavía no hay agua en el vaso.');
-      if (!cerca(v, lab.vaso.vw, 5)) return mal('Mira las marcas del vaso (cada 20 mL): el nivel está cerca de ' + (Math.round(lab.vaso.vw / 5) * 5) + ' mL.');
+      if (lab.vaso.vertido) { c.ok = true; return tecnico('info', i18n.t("Ya has empezado a verter, así que el vaso no tiene toda el agua que echaste. Queda apuntado lo que has escrito.")); }
+      if (lab.vaso.vw < 1) return mal(i18n.t("Todavía no hay agua en el vaso."));
+      if (!cerca(v, lab.vaso.vw, 5)) return mal(i18n.t("Mira las marcas del vaso (cada 20 mL): el nivel está cerca de {0} mL.", { 0: (Math.round(lab.vaso.vw / 5) * 5) }));
       const falta = (lab.vaso.c.sal + lab.vaso.salD) / SOL;
-      if (lab.vaso.vw < falta - 0.5) { c.ok = true; return tecnico('mal', 'Apuntado. Pero con ' + Math.round(lab.vaso.vw) + ' mL no cabe toda la sal: la disolución se satura y quedan cristales en el fondo (míralos con la lupa). Si filtras así, esa sal se queda con la arena.'); }
-      if (lab.vaso.vw > aguaPeor() * 1.6) { c.ok = true; return tecnico('info', 'Apuntado. Has echado bastante más agua de la necesaria: la sal se disuelve igual, pero la evaporación tardará más.'); }
-      return bien(lab.vaso.c.sal > 0.05 ? 'Bien. Remueve hasta que no queden cristales (compruébalo con la lupa).' : 'Bien: hay agua de sobra para toda la sal y no quedan cristales. La disolución no está saturada.');
+      if (lab.vaso.vw < falta - 0.5) { c.ok = true; return tecnico('mal', i18n.t("Apuntado. Pero con {0} mL no cabe toda la sal: la disolución se satura y quedan cristales en el fondo (míralos con la lupa). Si filtras así, esa sal se queda con la arena.", { 0: Math.round(lab.vaso.vw) })); }
+      if (lab.vaso.vw > aguaPeor() * 1.6) { c.ok = true; return tecnico('info', i18n.t("Apuntado. Has echado bastante más agua de la necesaria: la sal se disuelve igual, pero la evaporación tardará más.")); }
+      return bien(lab.vaso.c.sal > 0.05 ? i18n.t("Bien. Remueve hasta que no queden cristales (compruébalo con la lupa).") : i18n.t("Bien: hay agua de sobra para toda la sal y no quedan cristales. La disolución no está saturada."));
     }
     if (id === 'msal') {
       const cc = lab.cap, m = contCap();
-      if (cc.en !== 'plato') return mal('Para pesar la sal, lleva la cápsula al plato de la balanza.');
-      if (lab.erl.vol > 0.6) return mal('Aún queda filtrado en el erlenmeyer: ahí sigue parte de la sal.');
-      if (cerca(v, m, 0.011)) { lab.snap.sal = { sal: cc.sal, are: cc.are, agua: cc.vol + cc.hum }; return bien(cerca(L, m, 0.011) ? 'Apuntado: lo que hay en la cápsula.' : 'Bien restada la cápsula.'); }
-      if (cerca(v, m + CAP_M, 0.011)) return mal('Esa masa incluye la cápsula: no la taraste vacía. La cápsula pesa ' + g2(CAP_M) + ' (lo pone en su base): réstala.');
-      return mal('No coincide con la balanza.');
+      if (cc.en !== 'plato') return mal(i18n.t("Para pesar la sal, lleva la cápsula al plato de la balanza."));
+      if (lab.erl.vol > 0.6) return mal(i18n.t("Aún queda filtrado en el erlenmeyer: ahí sigue parte de la sal."));
+      if (cerca(v, m, 0.011)) { lab.snap.sal = { sal: cc.sal, are: cc.are, agua: cc.vol + cc.hum }; return bien(cerca(L, m, 0.011) ? i18n.t("Apuntado: lo que hay en la cápsula.") : i18n.t("Bien restada la cápsula.")); }
+      if (cerca(v, m + CAP_M, 0.011)) return mal(i18n.t("Esa masa incluye la cápsula: no la taraste vacía. La cápsula pesa {0} (lo pone en su base): réstala.", { 0: g2(CAP_M) }));
+      return mal(i18n.t("No coincide con la balanza."));
     }
     if (id === 'mare') {
       const vc = lab.vid.c;
-      if (!lab.vid.dePapel || lab.vid.en !== 'plato') return mal('Para pesar la arena tiene que estar en el vidrio de reloj, sobre el plato.');
-      if (cerca(v, masa(vc), 0.011)) { lab.snap.are = Object.assign({}, vc); return bien(cerca(L, masa(vc), 0.011) ? 'Apuntado: lo que hay en el vidrio de reloj.' : 'Bien restado el vidrio de reloj.'); }
-      if (cerca(v, masa(vc) + VID_M, 0.011) || cerca(v, L, 0.011)) return mal('La balanza no marca solo la arena: revisa la tara. El vidrio de reloj pesa ' + g2(VID_M) + '.');
-      return mal('No coincide con la balanza.');
+      if (!lab.vid.dePapel || lab.vid.en !== 'plato') return mal(i18n.t("Para pesar la arena tiene que estar en el vidrio de reloj, sobre el plato."));
+      if (cerca(v, masa(vc), 0.011)) { lab.snap.are = Object.assign({}, vc); return bien(cerca(L, masa(vc), 0.011) ? i18n.t("Apuntado: lo que hay en el vidrio de reloj.") : i18n.t("Bien restado el vidrio de reloj.")); }
+      if (cerca(v, masa(vc) + VID_M, 0.011) || cerca(v, L, 0.011)) return mal(i18n.t("La balanza no marca solo la arena: revisa la tara. El vidrio de reloj pesa {0}.", { 0: g2(VID_M) }));
+      return mal(i18n.t("No coincide con la balanza."));
     }
     if (id === 'suma') {
-      if (!cu.mfe.ok || !cu.msal.ok || !cu.mare.ok) return mal('Antes hacen falta las tres masas.');
-      if (cerca(v, num(cu.mfe.v) + num(cu.msal.v) + num(cu.mare.v), 0.011)) return bien('Bien sumado. Compárala con la masa de la mezcla.');
-      return mal('Suma las masas de hierro, arena y sal.');
+      if (!cu.mfe.ok || !cu.msal.ok || !cu.mare.ok) return mal(i18n.t("Antes hacen falta las tres masas."));
+      if (cerca(v, num(cu.mfe.v) + num(cu.msal.v) + num(cu.mare.v), 0.011)) return bien(i18n.t("Bien sumado. Compárala con la masa de la mezcla."));
+      return mal(i18n.t("Suma las masas de hierro, arena y sal."));
     }
     if (id === 'pfe' || id === 'par' || id === 'psa') {
       const m = num(cu[{ pfe: 'mfe', par: 'mare', psa: 'msal' }[id]].v), tot = num(cu.mmez.v), obj = m / tot * 100;
-      if (isNaN(m)) return mal('Antes hace falta esa masa.');
-      if (cerca(v, obj, 0.06)) return bien('Bien: ' + coma(m, 2) + ' / ' + coma(tot, 2) + ' · 100.');
-      if (cerca(v, m / tot, 0.006)) return mal('Te falta multiplicar por 100.');
-      return mal('% en masa = masa de la sustancia / masa de la mezcla · 100, con un decimal.');
+      if (isNaN(m)) return mal(i18n.t("Antes hace falta esa masa."));
+      if (cerca(v, obj, 0.06)) return bien(i18n.t("Bien: {0} / {1} · 100.", { 0: coma(m, 2), 1: coma(tot, 2) }));
+      if (cerca(v, m / tot, 0.006)) return mal(i18n.t("Te falta multiplicar por 100."));
+      return mal(i18n.t("% en masa = masa de la sustancia / masa de la mezcla · 100, con un decimal."));
     }
   }
   function elegir(id, val) {
     const c = cu[id]; c.v = val; c.ok = false;
     if (id === 'asp') {
-      if (lab.mirada < .5) { c.v = null; return tecnico('mal', 'Mira antes la mezcla con la lupa: arrastra el recuadro azul hasta el frasco.'); }
-      if (val === 'het') { c.ok = true; tecnico('bien', 'Heterogénea: con la lupa se distinguen granos de arena, cristales blancos de sal y limaduras oscuras.'); } else tecnico('mal', 'Mira otra vez con la lupa: ¿todos los granos son iguales?');
+      if (lab.mirada < .5) { c.v = null; return tecnico('mal', i18n.t("Mira antes la mezcla con la lupa: arrastra el recuadro azul hasta el frasco.")); }
+      if (val === 'het') { c.ok = true; tecnico('bien', i18n.t("Heterogénea: con la lupa se distinguen granos de arena, cristales blancos de sal y limaduras oscuras.")); } else tecnico('mal', i18n.t("Mira otra vez con la lupa: ¿todos los granos son iguales?"));
     } else {
-      if (lab.laser.tubo < .4 || lab.laser.filt < .4) { c.v = null; return tecnico('mal', lab.laser.tubo < .4 ? 'Antes, apunta el láser al tubo con leche para ver cómo es un haz que sí se ve. Lleva el láser a su derecha.' : 'Apunta ahora el láser al filtrado: llévalo a la derecha del erlenmeyer, a la altura del líquido.'); }
+      if (lab.laser.tubo < .4 || lab.laser.filt < .4) { c.v = null; return tecnico('mal', lab.laser.tubo < .4 ? i18n.t("Antes, apunta el láser al tubo con leche para ver cómo es un haz que sí se ve. Lleva el láser a su derecha.") : i18n.t("Apunta ahora el láser al filtrado: llévalo a la derecha del erlenmeyer, a la altura del líquido.")); }
       const buena = turbio() ? 'part' : 'dis';
-      if (val === buena) { c.ok = true; tecnico(turbio() ? 'mal' : 'bien', turbio() ? 'Cierto: el haz se ve, así que lleva partículas. Se coló arena fina al rebosar el papel. En el laboratorio se volvería a filtrar; aquí seguimos, y esa arena acabará con la sal.' : 'Bien: el haz apenas se ve en el filtrado y en el tubo con leche sí (efecto Tyndall). El filtrado es una disolución: la sal está, pero en partículas demasiado pequeñas para desviar la luz.'); }
-      else tecnico('mal', turbio() ? 'Compara con el tubo: en tu filtrado el haz también se ve.' : 'Compara con el tubo con leche: en el filtrado el haz apenas se ve.');
+      if (val === buena) { c.ok = true; tecnico(turbio() ? 'mal' : 'bien', turbio() ? i18n.t("Cierto: el haz se ve, así que lleva partículas. Se coló arena fina al rebosar el papel. En el laboratorio se volvería a filtrar; aquí seguimos, y esa arena acabará con la sal.") : i18n.t("Bien: el haz apenas se ve en el filtrado y en el tubo con leche sí (efecto Tyndall). El filtrado es una disolución: la sal está, pero en partículas demasiado pequeñas para desviar la luz.")); }
+      else tecnico('mal', turbio() ? i18n.t("Compara con el tubo: en tu filtrado el haz también se ve.") : i18n.t("Compara con el tubo con leche: en el filtrado el haz apenas se ve."));
     }
   }
   function todo() { pintarCuaderno(); }
@@ -829,89 +830,79 @@
   function htmlGuion() {
     const ps = pasos(), d = datos();
     if (!guiada()) {
-      return '<section class="hoja libre" id="hoja-guion"><div class="cab"><h2>Práctica libre</h2><span class="nota">' + nombreMez(st.mez) + '</span></div>' +
-        '<div class="obj"><b>Objetivo:</b> separar la mezcla y averiguar cuánto lleva de cada sustancia (' + (st.curso === 3 ? 'masa y % en masa' : 'masa') + ').</div>' +
-        '<ol class="proc">' + ps.map((p, i) => '<li><i>' + (i + 1) + '</i>' + p[0] + '</li>').join('') + '</ol>' +
-        '<div class="obj">El material se coge y se lleva con el puntero, como en el laboratorio. El recuadro azul elige lo que amplía la lupa.</div></section>';
+      return i18n.t("<section class=\"hoja libre\" id=\"hoja-guion\"><div class=\"cab\"><h2>Práctica libre</h2><span class=\"nota\">{0}</span></div><div class=\"obj\"><b>Objetivo:</b> separar la mezcla y averiguar cuánto lleva de cada sustancia ({1}).</div><ol class=\"proc\">{2}</ol><div class=\"obj\">El material se coge y se lleva con el puntero, como en el laboratorio. El recuadro azul elige lo que amplía la lupa.</div></section>", { 0: nombreMez(st.mez), 1: (st.curso === 3 ? i18n.t("masa y % en masa") : 'masa'), 2: ps.map((p, i) => '<li><i>' + (i + 1) + '</i>' + p[0] + '</li>').join('') });
     }
     const a = pasoActual(); void d;
     if (a >= 8 && !cu.guionTocado) cu.guionAbierto = false;
-    const cab = '<button class="cab" id="b-guion" aria-expanded="' + cu.guionAbierto + '"><h2>Guion de la práctica</h2><span class="nota"' + (a >= 8 ? ' style="color:var(--bien);font-weight:650"' : '') + '>' + (a >= 8 ? '✓ 8 de 8' : 'Paso ' + (a + 1) + ' de 8') + ' ' + (cu.guionAbierto ? '▴' : '▾') + '</span></button>';
+    const cab = i18n.t("<button class=\"cab\" id=\"b-guion\" aria-expanded=\"{0}\"><h2>Guion de la práctica</h2><span class=\"nota\"{1}>{2} {3}</span></button>", { 0: cu.guionAbierto, 1: (a >= 8 ? ' style="color:var(--bien);font-weight:650"' : ''), 2: (a >= 8 ? i18n.t("✓ 8 de 8") : i18n.t("Paso {0} de 8", { 0: (a + 1) })), 3: (cu.guionAbierto ? '▴' : '▾') });
     if (!cu.guionAbierto) return '<section class="hoja cerrada" id="hoja-guion">' + cab + '</section>';
     return '<section class="hoja" id="hoja-guion">' + cab +
-      (a === 0 ? '<div class="obj"><b>Objetivo:</b> separar la mezcla y averiguar cuánto lleva de cada sustancia.</div>' : '') +
-      '<ol class="proc">' + (a > 1 ? '<li class="hecho"><i>✓</i>Pasos 1 a ' + Math.min(a, 8) + ' hechos</li>' : '') + ps.map((p, i) => i < a ? (a > 1 ? '' : '<li class="hecho"><i>✓</i>' + p[0] + '</li>') : i === a ? '<li class="ahora"><i>' + (i + 1) + '</i><div><b>' + p[0] + '</b><span>' + p[1] + '</span></div></li>' : '<li><i>' + (i + 1) + '</i>' + p[0] + '</li>').join('') + '</ol></section>';
+      (a === 0 ? i18n.t("<div class=\"obj\"><b>Objetivo:</b> separar la mezcla y averiguar cuánto lleva de cada sustancia.</div>") : '') +
+      '<ol class="proc">' + (a > 1 ? i18n.t("<li class=\"hecho\"><i>✓</i>Pasos 1 a {0} hechos</li>", { 0: Math.min(a, 8) }) : '') + ps.map((p, i) => i < a ? (a > 1 ? '' : '<li class="hecho"><i>✓</i>' + p[0] + '</li>') : i === a ? '<li class="ahora"><i>' + (i + 1) + '</i><div><b>' + p[0] + '</b><span>' + p[1] + '</span></div></li>' : '<li><i>' + (i + 1) + '</i>' + p[0] + '</li>').join('') + '</ol></section>';
   }
   function caja(id) {
     const c = cu[id], cls = 'caja' + (c.ok ? ' hecha' : c.rara ? ' rara' : '');
-    return '<input class="' + cls + '" id="c-' + id + '" value="' + c.v.replace(/"/g, '') + '" inputmode="decimal" autocomplete="off"' + (c.ok && guiada() ? ' readonly' : '') + ' aria-label="' + id + '">';
+    return i18n.t("<input class=\"{0}\" id=\"c-{1}\" value=\"{2}\" inputmode=\"decimal\" autocomplete=\"off\"{3} aria-label=\"{4}\">", { 0: cls, 1: id, 2: c.v.replace(/"/g, ''), 3: (c.ok && guiada() ? ' readonly' : ''), 4: id });
   }
   const fila = (sim, nom, id, inc) => '<div class="fila"><div class="mag"><b>' + sim + '</b> <span>' + nom + '</span></div>' + caja(id) + '<div class="inc">' + inc + '</div><div class="tic">' + (cu[id].ok ? '✓' : '') + '</div></div>';
   const filaElige = (tit, sub, id, ops) => '<div class="fila2"><div><b>' + tit + '</b> <span>' + sub + '</span></div><div class="elige">' + ops.map(o => '<button data-e="' + id + '" data-v="' + o[0] + '" class="' + (cu[id].v === o[0] ? (cu[id].ok || !guiada() ? 'on' : 'mal') : '') + '" aria-pressed="' + (cu[id].v === o[0]) + '">' + o[1] + '</button>').join('') + '</div><div class="tic">' + (cu[id].ok ? '✓' : '') + '</div></div>';
   function htmlFilas(p) {
     let h = '';
-    if (p < 3) h += filaElige('Aspecto', 'de la mezcla', 'asp', [['het', 'Heterogénea'], ['hom', 'Homogénea']]);
-    if (p >= 1) h += fila('m', 'de la mezcla', 'mmez', '± 0,01 g');
-    if (p >= 2) { h += fila('m', 'del hierro', 'mfe', '± 0,01 g'); h += fila('m', 'arena + sal', 'mas', 'g'); }
-    if (p >= 3) { if (st.curso === 3) h += fila('V', 'de agua necesaria', 'vnec', 'mL'); h += fila('V', 'de agua que echo', 'vecho', '± 5 mL'); }
-    if (p >= 5) h += filaElige('El filtrado', 'es…', 'filt', [['dis', 'Disolución'], ['part', 'Lleva partículas']]);
-    if (p >= 6) h += fila('m', 'de la sal', 'msal', '± 0,01 g');
-    if (p >= 7) { h += fila('m', 'de la arena', 'mare', '± 0,01 g'); h += fila('Suma', 'de las tres', 'suma', 'g'); if (st.curso === 3) { h += fila('%', 'de hierro', 'pfe', '%'); h += fila('%', 'de arena', 'par', '%'); h += fila('%', 'de sal', 'psa', '%'); } }
+    if (p < 3) h += filaElige(i18n.t("Aspecto"), i18n.t("de la mezcla"), 'asp', [['het', i18n.t("Heterogénea")], ['hom', i18n.t("Homogénea")]]);
+    if (p >= 1) h += fila('m', i18n.t("de la mezcla"), 'mmez', i18n.t("± 0,01 g"));
+    if (p >= 2) { h += fila('m', i18n.t("del hierro"), 'mfe', i18n.t("± 0,01 g")); h += fila('m', i18n.t("arena + sal"), 'mas', 'g'); }
+    if (p >= 3) { if (st.curso === 3) h += fila('V', i18n.t("de agua necesaria"), 'vnec', 'mL'); h += fila('V', i18n.t("de agua que echo"), 'vecho', '± 5 mL'); }
+    if (p >= 5) h += filaElige(i18n.t("El filtrado"), 'es…', 'filt', [['dis', i18n.t("Disolución")], ['part', i18n.t("Lleva partículas")]]);
+    if (p >= 6) h += fila('m', i18n.t("de la sal"), 'msal', i18n.t("± 0,01 g"));
+    if (p >= 7) { h += fila('m', i18n.t("de la arena"), 'mare', i18n.t("± 0,01 g")); h += fila(i18n.t("Suma"), i18n.t("de las tres"), 'suma', 'g'); if (st.curso === 3) { h += fila('%', i18n.t("de hierro"), 'pfe', '%'); h += fila('%', i18n.t("de arena"), 'par', '%'); h += fila('%', i18n.t("de sal"), 'psa', '%'); } }
     return h;
   }
   // Informe del técnico: composición real y causa visible de cada desvío
   function htmlInforme() {
     const d = datos(), mf = num(cu.mfe.v), ma = num(cu.mare.v), ms = num(cu.msal.v), tot = num(cu.mmez.v), suma = mf + ma + ms, rec = suma / tot * 100, S = lab.snap, sa = S.are || comp(), ss = S.sal || { sal: 0, are: 0, agua: 0 };
     const pc = m => coma(m / tot * 100, 1) + ' %';
-    let h = '<table class="t3"><tr><th>Sustancia</th><th>Cómo la separo</th><th>Masa</th><th>% en masa</th></tr>' +
-      '<tr><td>Hierro</td><td>Imán</td><td>' + g2(mf) + '</td><td class="calc">' + pc(mf) + '</td></tr>' +
-      '<tr><td>Arena</td><td>Filtrar y secar</td><td>' + g2(ma) + '</td><td class="calc">' + pc(ma) + '</td></tr>' +
-      '<tr><td>Sal</td><td>Evaporar</td><td>' + g2(ms) + '</td><td class="calc">' + pc(ms) + '</td></tr>' +
-      '<tr><td>Suma</td><td></td><td class="calc">' + g2(suma) + '</td><td class="calc">' + coma(rec, 1) + ' %</td></tr></table>';
+    let h = i18n.t("<table class=\"t3\"><tr><th>Sustancia</th><th>Cómo la separo</th><th>Masa</th><th>% en masa</th></tr><tr><td>Hierro</td><td>Imán</td><td>{0}</td><td class=\"calc\">{1}</td></tr><tr><td>Arena</td><td>Filtrar y secar</td><td>{2}</td><td class=\"calc\">{3}</td></tr><tr><td>Sal</td><td>Evaporar</td><td>{4}</td><td class=\"calc\">{5}</td></tr><tr><td>Suma</td><td></td><td class=\"calc\">{6}</td><td class=\"calc\">{7} %</td></tr></table>", { 0: g2(mf), 1: pc(mf), 2: g2(ma), 3: pc(ma), 4: g2(ms), 5: pc(ms), 6: g2(suma), 7: coma(rec, 1) });
     const dif = suma - tot;
-    h += '<div class="res' + (Math.abs(rec - 100) > 3 ? ' flojo' : '') + '"><b>Recuperado: ' + coma(rec, 1) + ' %</b> de ' + g2(tot) + '. ' + (Math.abs(dif) < 0.005 ? 'Cuadra.' : dif < 0 ? 'Faltan ' + g2(-dif) + '.' : 'Sobran ' + g2(dif) + '.') + '</div>';
+    h += i18n.t("<div class=\"res{0}\"><b>Recuperado: {1} %</b> de {2}. {3}</div>", { 0: (Math.abs(rec - 100) > 3 ? ' flojo' : ''), 1: coma(rec, 1), 2: g2(tot), 3: (Math.abs(dif) < 0.005 ? i18n.t("Cuadra.") : dif < 0 ? i18n.t("Faltan {0}.", { 0: g2(-dif) }) : i18n.t("Sobran {0}.", { 0: g2(dif) })) });
     const L = [], u = 0.025, lim = v => v > u, im = lab.iman;
     // hierro
-    if (lim(im.feN)) L.push('Del hierro, ' + g2(im.feN) + ' siguen pegados al imán: sin bolsa las limaduras no se sueltan.');
-    if (lim(sa.fe)) L.push('En tu arena hay ' + g2(sa.fe) + ' de limaduras que el imán no llegó a recoger.');
+    if (lim(im.feN)) L.push(i18n.t("Del hierro, {0} siguen pegados al imán: sin bolsa las limaduras no se sueltan.", { 0: g2(im.feN) }));
+    if (lim(sa.fe)) L.push(i18n.t("En tu arena hay {0} de limaduras que el imán no llegó a recoger.", { 0: g2(sa.fe) }));
     // arena
-    if (lim(sa.agua)) L.push('Tu arena llevaba todavía ' + g2(sa.agua) + ' de agua: estaba húmeda (más oscura) y por eso pesa de más.');
-    if (lim(sa.sal)) L.push('Con la arena se quedaron ' + g2(sa.sal) + ' de sal sin disolver: faltó agua, la disolución se saturó.');
-    if (lim(sa.salR)) L.push('A la arena le quedaron ' + g2(sa.salR) + ' de sal del líquido que la empapaba, por enjuagarla poco.');
-    if (lim(lab.vaso.c.are)) L.push('En el vaso se quedaron ' + g2(lab.vaso.c.are) + ' de arena: hay que arrastrarla con un poco de agua.');
-    if (lim(masa(lab.papel.pegado))) L.push('Pegados al papel se quedaron ' + g2(masa(lab.papel.pegado)) + ' de arena.');
-    if (lim(ss.are)) L.push('Al rebosar el papel pasaron ' + g2(ss.are) + ' de arena fina al filtrado: están pesados con la sal.');
+    if (lim(sa.agua)) L.push(i18n.t("Tu arena llevaba todavía {0} de agua: estaba húmeda (más oscura) y por eso pesa de más.", { 0: g2(sa.agua) }));
+    if (lim(sa.sal)) L.push(i18n.t("Con la arena se quedaron {0} de sal sin disolver: faltó agua, la disolución se saturó.", { 0: g2(sa.sal) }));
+    if (lim(sa.salR)) L.push(i18n.t("A la arena le quedaron {0} de sal del líquido que la empapaba, por enjuagarla poco.", { 0: g2(sa.salR) }));
+    if (lim(lab.vaso.c.are)) L.push(i18n.t("En el vaso se quedaron {0} de arena: hay que arrastrarla con un poco de agua.", { 0: g2(lab.vaso.c.are) }));
+    if (lim(masa(lab.papel.pegado))) L.push(i18n.t("Pegados al papel se quedaron {0} de arena.", { 0: g2(masa(lab.papel.pegado)) }));
+    if (lim(ss.are)) L.push(i18n.t("Al rebosar el papel pasaron {0} de arena fina al filtrado: están pesados con la sal.", { 0: g2(ss.are) }));
     // sal
-    if (lim(lab.saltado)) L.push('De la sal, ' + g2(lab.saltado) + ' saltaron fuera de la cápsula al final de la evaporación (los puntitos blancos de la encimera).');
-    if (lim(ss.agua)) L.push('La sal no estaba seca del todo: ' + g2(ss.agua) + ' de lo que pesaste era agua.');
-    if (lim(lab.vaso.salD)) L.push('En las gotas que mojan el vaso se quedaron ' + g2(lab.vaso.salD) + ' de sal.');
-    h += '<div class="fia"><b>Informe del técnico</b><p>La ' + nombreMez(st.mez).toLowerCase() + ' llevaba ' + g2(d.fe) + ' de hierro, ' + g2(d.are) + ' de arena y ' + g2(d.sal) + ' de sal.</p>' +
-      (L.length ? '<ul>' + L.map(s => '<li>' + s + '</li>').join('') + '</ul>' : '<p>Tus tres masas coinciden con la composición real: separación limpia.</p>') +
-      (lab.vaso.decanto > 8 ? '<p>Dejaste reposar la arena y vertiste primero el líquido claro: eso se llama <b>decantar</b>.</p>' : '') +
-      '<p>Echaste ' + Math.round(lab.vaso.aguaEchada) + ' mL de agua al vaso (hacían falta ' + coma(d.sal / SOL, 1) + ' mL para esta sal) y la evaporación llevó ' + Math.round(lab.placa.minEvap) + ' min de reloj.' + (lab.vaso.aguaEchada > d.sal / SOL * 2.2 ? ' Con menos agua habrías tardado menos.' : '') + '</p></div>';
+    if (lim(lab.saltado)) L.push(i18n.t("De la sal, {0} saltaron fuera de la cápsula al final de la evaporación (los puntitos blancos de la encimera).", { 0: g2(lab.saltado) }));
+    if (lim(ss.agua)) L.push(i18n.t("La sal no estaba seca del todo: {0} de lo que pesaste era agua.", { 0: g2(ss.agua) }));
+    if (lim(lab.vaso.salD)) L.push(i18n.t("En las gotas que mojan el vaso se quedaron {0} de sal.", { 0: g2(lab.vaso.salD) }));
+    h += i18n.t("<div class=\"fia\"><b>Informe del técnico</b><p>La {0} llevaba {1} de hierro, {2} de arena y {3} de sal.</p>{4}{5}<p>Echaste {6} mL de agua al vaso (hacían falta {7} mL para esta sal) y la evaporación llevó {8} min de reloj.{9}</p></div>", { 0: nombreMez(st.mez).toLowerCase(), 1: g2(d.fe), 2: g2(d.are), 3: g2(d.sal), 4: (L.length ? '<ul>' + L.map(s => '<li>' + s + '</li>').join('') + '</ul>' : i18n.t("<p>Tus tres masas coinciden con la composición real: separación limpia.</p>")), 5: (lab.vaso.decanto > 8 ? i18n.t("<p>Dejaste reposar la arena y vertiste primero el líquido claro: eso se llama <b>decantar</b>.</p>") : ''), 6: Math.round(lab.vaso.aguaEchada), 7: coma(d.sal / SOL, 1), 8: Math.round(lab.placa.minEvap), 9: (lab.vaso.aguaEchada > d.sal / SOL * 2.2 ? i18n.t(" Con menos agua habrías tardado menos.") : '') });
     h += st.curso === 2
-      ? pregunta('q', '<b>Para pensar:</b> la sal que has recuperado, ¿es una sustancia pura?', ['Sí: es un solo tipo de sustancia, cloruro de sodio', 'No: es una mezcla, porque salió de una mezcla', 'No: al disolverse se convirtió en otra sustancia'], 0, 'Eso es: separar una mezcla da sustancias puras. Disolver y evaporar son cambios físicos: la sal sigue siendo sal.', 'Piensa qué hay en la cápsula al final: solo cristales de sal. Disolver y evaporar no cambian la sustancia.')
-      : pregunta('q', '<b>Para pensar:</b> mientras estaba disuelta no la veías. ¿Dónde estaba la sal?', ['Repartida por toda el agua, en partículas demasiado pequeñas para verlas', 'Había desaparecido y volvió a formarse al calentar', 'Se había quedado toda en el papel de filtro'], 0, 'Eso es: seguía ahí. Por eso atravesó el papel, el láser casi no la detecta y reaparece al evaporar el agua. Su masa se conserva.', 'Si hubiera desaparecido, no podrías recuperarla. Recuerda el láser y lo que quedó en la cápsula.');
+      ? pregunta('q', i18n.t("<b>Para pensar:</b> la sal que has recuperado, ¿es una sustancia pura?"), [i18n.t("Sí: es un solo tipo de sustancia, cloruro de sodio"), i18n.t("No: es una mezcla, porque salió de una mezcla"), i18n.t("No: al disolverse se convirtió en otra sustancia")], 0, i18n.t("Eso es: separar una mezcla da sustancias puras. Disolver y evaporar son cambios físicos: la sal sigue siendo sal."), i18n.t("Piensa qué hay en la cápsula al final: solo cristales de sal. Disolver y evaporar no cambian la sustancia."))
+      : pregunta('q', i18n.t("<b>Para pensar:</b> mientras estaba disuelta no la veías. ¿Dónde estaba la sal?"), [i18n.t("Repartida por toda el agua, en partículas demasiado pequeñas para verlas"), i18n.t("Había desaparecido y volvió a formarse al calentar"), i18n.t("Se había quedado toda en el papel de filtro")], 0, i18n.t("Eso es: seguía ahí. Por eso atravesó el papel, el láser casi no la detecta y reaparece al evaporar el agua. Su masa se conserva."), i18n.t("Si hubiera desaparecido, no podrías recuperarla. Recuerda el láser y lo que quedó en la cápsula."));
     return h;
   }
   function pregunta(id, enun, ops, buena, bien, mal) {
     const v = cu[id];
-    return '<div class="opc"><p>' + enun + '</p><div class="opciones">' + ops.map((o, i) => '<label class="' + (v === i ? (i === buena ? 'bien' : 'mal') : '') + '"><input type="radio" name="q-' + id + '" value="' + i + '"' + (v === i ? ' checked' : '') + ' data-buena="' + buena + '" data-bien="' + bien + '" data-mal="' + mal + '"> ' + o + '</label>').join('') + '</div></div>';
+    return '<div class="opc"><p>' + enun + '</p><div class="opciones">' + ops.map((o, i) => i18n.t("<label class=\"{0}\"><input type=\"radio\" name=\"q-{1}\" value=\"{2}\"{3} data-buena=\"{4}\" data-bien=\"{5}\" data-mal=\"{6}\"> {7}</label>", { 0: (v === i ? (i === buena ? 'bien' : 'mal') : ''), 1: id, 2: i, 3: (v === i ? ' checked' : ''), 4: buena, 5: bien, 6: mal, 7: o })).join('') + '</div></div>';
   }
   function htmlCuaderno() {
     let h; const d = datos();
-    const tec = cu.tecnico ? '<p class="tecnico ' + (cu.tecnico.tipo === 'bien' ? '' : cu.tecnico.tipo) + '" role="status">' + cu.tecnico.s + '</p>' : '';
+    const tec = cu.tecnico ? i18n.t("<p class=\"tecnico {0}\" role=\"status\">{1}</p>", { 0: (cu.tecnico.tipo === 'bien' ? '' : cu.tecnico.tipo), 1: cu.tecnico.s }) : '';
     if (!guiada()) {
-      h = '<section class="hoja crece" id="hoja-cuaderno"><div class="cab"><h2>Tu hoja</h2><span class="nota">Aquí no se corrige</span></div>' + tec;
-      h += '<div class="scroll" id="cu-scroll"><p class="obj">Apunta tus medidas y cálculos en el guion en papel. Estas casillas son solo para exportarlas; nadie las revisa.</p>' + htmlFilas(8);
-      h += '<p class="obj"><b>Material:</b> balanza de 0,01 g, vaso de 100 mL, erlenmeyer de 100 mL, embudo con papel de filtro, cápsula de porcelana (' + g2(CAP_M) + '), vidrio de reloj (' + g2(VID_M) + '), placa calefactora, imán y bolsa, láser y tubo con leche.</p>';
-      h += '</div><div class="pie"><span class="nota">' + nombreMez(st.mez) + '</span><button class="bot" id="b-csv">⤓ Exportar CSV</button></div></section>';
+      h = i18n.t("<section class=\"hoja crece\" id=\"hoja-cuaderno\"><div class=\"cab\"><h2>Tu hoja</h2><span class=\"nota\">Aquí no se corrige</span></div>{0}", { 0: tec });
+      h += i18n.t("<div class=\"scroll\" id=\"cu-scroll\"><p class=\"obj\">Apunta tus medidas y cálculos en el guion en papel. Estas casillas son solo para exportarlas; nadie las revisa.</p>{0}", { 0: htmlFilas(8) });
+      h += i18n.t("<p class=\"obj\"><b>Material:</b> balanza de 0,01 g, vaso de 100 mL, erlenmeyer de 100 mL, embudo con papel de filtro, cápsula de porcelana ({0}), vidrio de reloj ({1}), placa calefactora, imán y bolsa, láser y tubo con leche.</p>", { 0: g2(CAP_M), 1: g2(VID_M) });
+      h += i18n.t("</div><div class=\"pie\"><span class=\"nota\">{0}</span><button class=\"bot\" id=\"b-csv\">⤓ Exportar CSV</button></div></section>", { 0: nombreMez(st.mez) });
       return h;
     }
     const p = pasoActual(), fin = p >= 8; void d;
-    h = '<section class="hoja crece" id="hoja-cuaderno"><div class="cab"><h2>Cuaderno</h2><span class="nota">' + (fin ? nombreMez(st.mez) : 'Tú escribes; el técnico revisa') + '</span></div>' + tec;
+    h = i18n.t("<section class=\"hoja crece\" id=\"hoja-cuaderno\"><div class=\"cab\"><h2>Cuaderno</h2><span class=\"nota\">{0}</span></div>{1}", { 0: (fin ? nombreMez(st.mez) : i18n.t("Tú escribes; el técnico revisa")), 1: tec });
     h += '<div class="scroll" id="cu-scroll">' + (fin ? htmlInforme() : htmlFilas(p));
-    h += '</div><div class="pie"><span class="nota">' + (fin || (p >= 7 && st.curso === 3) ? '% = masa / ' + (cu.mmez.ok ? coma(num(cu.mmez.v), 2) + ' g' : 'masa de la mezcla') + ' · 100' : p === 3 && st.curso === 3 ? 'Sal: 36 g por 100 g de agua' : p === 4 ? 'Enjuaga la arena 2 veces con poca agua' : nombreMez(st.mez)) + '</span>' + '<button class="bot" id="b-csv">⤓ Exportar CSV</button></div></section>';
+    h += i18n.t("</div><div class=\"pie\"><span class=\"nota\">{0}</span><button class=\"bot\" id=\"b-csv\">⤓ Exportar CSV</button></div></section>", { 0: (fin || (p >= 7 && st.curso === 3) ? i18n.t('% = masa / {0} · 100', { 0: cu.mmez.ok ? coma(num(cu.mmez.v), 2) + ' g' : i18n.t("masa de la mezcla") }) : p === 3 && st.curso === 3 ? i18n.t("Sal: 36 g por 100 g de agua") : p === 4 ? i18n.t("Enjuaga la arena 2 veces con poca agua") : nombreMez(st.mez)) });
     return h;
   }
   const col = $('#col');
@@ -946,12 +937,12 @@
     pintarCuaderno();
   }
   function exportarCSV() {
-    const E = { het: 'Heterogénea', hom: 'Homogénea', dis: 'Disolución', part: 'Lleva partículas' };
-    const filas = [['Mezcla', guiada() ? st.mez : 'n.º ' + st.mez], ['Curso', st.curso + '.º ESO'], [], ['Aspecto de la mezcla', E[cu.asp.v] || ''], ['m de la mezcla (g)', cu.mmez.v], ['m del hierro (g)', cu.mfe.v], ['m arena + sal (g)', cu.mas.v]];
-    if (st.curso === 3) filas.push(['V de agua necesaria (mL)', cu.vnec.v]);
-    filas.push(['V de agua que echo (mL)', cu.vecho.v], ['El filtrado es', E[cu.filt.v] || ''], ['m de la sal (g)', cu.msal.v], ['m de la arena (g)', cu.mare.v], ['Suma (g)', cu.suma.v]);
-    if (st.curso === 3) filas.push(['% de hierro', cu.pfe.v], ['% de arena', cu.par.v], ['% de sal', cu.psa.v]);
-    if (guiada() && pasoActual() >= 8) { const d = datos(); filas.push([], ['Composición real (g): hierro', coma(d.fe, 2)], ['arena', coma(d.are, 2)], ['sal', coma(d.sal, 2)]); }
+    const E = { het: i18n.t("Heterogénea"), hom: i18n.t("Homogénea"), dis: i18n.t("Disolución"), part: i18n.t("Lleva partículas") };
+    const filas = [[i18n.t("Mezcla"), guiada() ? st.mez : i18n.t('n.º {0}', { 0: st.mez })], [i18n.t("Curso"), i18n.t(st.curso + '.º ESO')], [], [i18n.t("Aspecto de la mezcla"), E[cu.asp.v] || ''], [i18n.t("m de la mezcla (g)"), cu.mmez.v], [i18n.t("m del hierro (g)"), cu.mfe.v], [i18n.t("m arena + sal (g)"), cu.mas.v]];
+    if (st.curso === 3) filas.push([i18n.t("V de agua necesaria (mL)"), cu.vnec.v]);
+    filas.push([i18n.t("V de agua que echo (mL)"), cu.vecho.v], [i18n.t("El filtrado es"), E[cu.filt.v] || ''], [i18n.t("m de la sal (g)"), cu.msal.v], [i18n.t("m de la arena (g)"), cu.mare.v], [i18n.t("Suma (g)"), cu.suma.v]);
+    if (st.curso === 3) filas.push([i18n.t("% de hierro"), cu.pfe.v], [i18n.t("% de arena"), cu.par.v], [i18n.t("% de sal"), cu.psa.v]);
+    if (guiada() && pasoActual() >= 8) { const d = datos(); filas.push([], [i18n.t("Composición real (g): hierro"), coma(d.fe, 2)], [i18n.t("arena"), coma(d.are, 2)], [i18n.t('sal'), coma(d.sal, 2)]); }
     const csv = '﻿' + filas.map(r => r.map(c => '"' + String(c == null ? '' : c) + '"').join(';')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     a.download = 'mezclas-' + st.mez.toLowerCase() + '.csv'; document.body.appendChild(a); a.click(); a.remove();
@@ -963,7 +954,7 @@
     document.querySelectorAll('#nivel button').forEach(b => { b.classList.toggle('on', b.dataset.v === st.nivel); b.setAttribute('aria-pressed', b.dataset.v === st.nivel); });
     document.querySelectorAll('#curso button').forEach(b => { b.classList.toggle('on', +b.dataset.v === st.curso); b.setAttribute('aria-pressed', +b.dataset.v === st.curso); });
     const s = $('#mezcla'), ids = Object.keys(guiada() ? MEZCLAS.guiada : MEZCLAS.libre);
-    s.innerHTML = ids.map(id => '<option value="' + id + '"' + (id === st.mez ? ' selected' : '') + '>' + nombreMez(id) + '</option>').join('');
+    s.innerHTML = ids.map(id => i18n.t("<option value=\"{0}\"{1}>{2}</option>", { 0: id, 1: (id === st.mez ? ' selected' : ''), 2: nombreMez(id) })).join('');
     $('#enlace-clase').value = enlace().toString();
     document.body.classList.toggle('fijo', st.fijo);
     const u = enlace(); if (st.fijo) u.searchParams.set('fijo', '1');
@@ -992,10 +983,10 @@
   document.querySelectorAll('#nivel button').forEach(b => { b.onclick = () => { if (st.nivel === b.dataset.v) return; st.nivel = b.dataset.v; st.mez = guiada() ? 'P1' : '1'; empezar(); }; });
   document.querySelectorAll('#curso button').forEach(b => { b.onclick = () => { if (st.curso === +b.dataset.v) return; st.curso = +b.dataset.v; empezar(); }; });
   $('#mezcla').onchange = function () { st.mez = this.value; empezar(); };
-  $('#b-reiniciar').onclick = () => { empezar(); anunciar('Material limpio. Empiezas de nuevo.'); };
+  $('#b-reiniciar').onclick = () => { empezar(); anunciar(i18n.t("Material limpio. Empiezas de nuevo.")); };
   $('#b-ajustes').onclick = function () { const p = $('#pop-ajustes'); p.hidden = !p.hidden; this.setAttribute('aria-expanded', !p.hidden); $('#enlace-clase').value = enlace().toString(); };
   $('#c-fijo').onchange = () => { $('#enlace-clase').value = enlace().toString(); };
-  $('#b-copiar').onclick = function () { const i = $('#enlace-clase'); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } this.textContent = 'Copiado'; const b = this; setTimeout(() => { b.textContent = 'Copiar enlace'; }, 1500); };
+  $('#b-copiar').onclick = function () { const i = $('#enlace-clase'); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } this.textContent = i18n.t("Copiado"); const b = this; setTimeout(() => { b.textContent = i18n.t("Copiar enlace"); }, 1500); };
   $('#b-pantalla').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); };
   document.querySelectorAll('#partes button').forEach(b => { b.onclick = () => irZona(b.dataset.z); });
   document.querySelectorAll('.pestanas button').forEach(b => { b.onclick = () => { document.body.dataset.p = b.dataset.p; document.querySelectorAll('.pestanas button').forEach(q => q.classList.toggle('on', q === b)); }; });
