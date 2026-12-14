@@ -1,5 +1,6 @@
 // Traducciones al catalán (se usan con ?lang=ca). Ver js/i18n.js.
 window.I18N_CA = {
+  "leche": "llet",
   "Mezclas: disolver, saturar y separar — Práctica de laboratorio": "Mescles: dissoldre, saturar i separar — Pràctica de laboratori",
   "Mezclas: disolver, saturar y separar": "Mescles: dissoldre, saturar i separar",
   "Práctica": "Pràctica",

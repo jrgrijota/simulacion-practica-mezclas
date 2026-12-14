@@ -1,5 +1,6 @@
 // Traducciones al inglés (se usan con ?lang=en). Ver js/i18n.js.
 window.I18N_EN = {
+  "leche": "milk",
   "Mezclas: disolver, saturar y separar — Práctica de laboratorio": "Mixtures: dissolve, saturate and separate — Lab practical",
   "Mezclas: disolver, saturar y separar": "Mixtures: dissolve, saturate and separate",
   "Práctica": "Practical",

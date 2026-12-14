@@ -1,5 +1,6 @@
 // Traducciones al euskera (se usan con ?lang=eu). Ver js/i18n.js.
 window.I18N_EU = {
+  "leche": "esnea",
   "Mezclas: disolver, saturar y separar — Práctica de laboratorio": "Nahasteak: disolbatu, ase eta banandu — Laborategiko praktika",
   "Mezclas: disolver, saturar y separar": "Nahasteak: disolbatu, ase eta banandu",
   "Práctica": "Praktika",

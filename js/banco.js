@@ -289,7 +289,7 @@
       el('path', { d: 'M' + (cx - 30) + ' ' + (q[0] + 6) + ' q14 -2.4 28 0 t30 0', fill: 'none', stroke: '#a8773f', 'stroke-width': .5, opacity: .6 }, g);   // veta
     });
     el('rect', { x: cx - 22, y: tb - 170, width: 44, height: 22, rx: 2, fill: '#fdfdfb', stroke: '#c9d0d5' }, g);
-    txt(g, cx, tb - 154, 'leche', { 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 650, fill: '#14202b' });
+    txt(g, cx, tb - 154, i18n.t('leche'), { 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 650, fill: '#14202b' });
     return haz;
   };
 

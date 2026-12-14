@@ -1,5 +1,6 @@
 // Traducciones al gallego (se usan con ?lang=gl). Ver js/i18n.js.
 window.I18N_GL = {
+  "leche": "leite",
   "Mezclas: disolver, saturar y separar — Práctica de laboratorio": "Mesturas: disolver, saturar e separar — Práctica de laboratorio",
   "Mezclas: disolver, saturar y separar": "Mesturas: disolver, saturar e separar",
   "Mezcla": "Mestura",
