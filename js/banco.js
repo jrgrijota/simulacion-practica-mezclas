@@ -240,7 +240,7 @@
     el('rect', { x: cx - w / 2 + 10, y: top + 12, width: w - 20, height: 36, rx: 5, fill: 'url(#gPanel)' }, g);
     el('rect', { x: cx - w / 2 + 11, y: top + 13, width: w - 22, height: 3, rx: 1.5, fill: '#fff', opacity: .12 }, g);
     function mando(mx, nivel, dato) {
-      var k = el('g', dato ? { 'data-arr': dato, style: 'cursor:grab' } : {}, g);
+      var k = el('g', dato ? { 'data-arr': dato, style: 'cursor:pointer' } : {}, g);
       el('circle', { cx: mx, cy: top + 29, r: 19, fill: 'transparent' }, k);
       for (var j = 0; j <= 6; j++) { var b = (-210 + j * 40) * Math.PI / 180; el('circle', { cx: mx + Math.cos(b) * 15.6, cy: top + 29 + Math.sin(b) * 15.6, r: j <= nivel && nivel > 0 && dato === 'calor' ? 1.5 : 1, fill: j <= nivel && nivel > 0 && dato === 'calor' ? '#ff8a5c' : '#8793a0' }, k); }
       el('circle', { cx: mx, cy: top + 30, r: 12.5, fill: '#0c1115' }, k); el('circle', { cx: mx, cy: top + 29, r: 12, fill: 'url(#gTecla)', stroke: '#005a80', 'stroke-width': 1.8 }, k);

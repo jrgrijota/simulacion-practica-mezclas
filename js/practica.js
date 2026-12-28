@@ -344,7 +344,7 @@
       const nx = -dy / dist, ny = dx / dist;
       [[1, -1], [-1, 1]].forEach(s => { el('line', { x1: vz.x + s[0] * nx * hz, y1: vz.y + s[0] * ny * hz, x2: C.x + s[0] * nx * C.r * .96 + dx / dist * C.r * .28, y2: C.y + s[0] * ny * C.r * .96 + dy / dist * C.r * .28, stroke: '#14202b', 'stroke-width': .9, opacity: .8 }, visorG); });
     }
-    const k = el('g', { id: 'visor', role: 'slider', tabindex: 0, 'aria-label': i18n.t("Recuadro de la vista ampliada: arrástralo sobre lo que quieras mirar"), style: 'cursor:grab' }, visorG);
+    const k = el('g', { id: 'visor', role: 'slider', tabindex: 0, 'aria-valuenow': 0, 'aria-valuetext': i18n.t("Recuadro de la vista ampliada: arrástralo sobre lo que quieras mirar"), 'aria-label': i18n.t("Recuadro de la vista ampliada: arrástralo sobre lo que quieras mirar"), style: 'cursor:pointer' }, visorG);
     el('rect', { x: vz.x - hz, y: vz.y - hz, width: 2 * hz, height: 2 * hz, rx: 3, fill: 'none', stroke: 'transparent', 'stroke-width': 12, 'pointer-events': 'stroke' }, k);   // se coge por el marco o por el asa; por dentro se puede coger el material
     el('rect', { x: vz.x - hz, y: vz.y - hz, width: 2 * hz, height: 2 * hz, rx: 3, fill: 'none', stroke: '#fff', 'stroke-width': 3.4, opacity: .8, 'pointer-events': 'none' }, k);
     el('rect', { x: vz.x - hz, y: vz.y - hz, width: 2 * hz, height: 2 * hz, rx: 3, fill: 'none', stroke: '#005a80', 'stroke-width': 1.8, 'pointer-events': 'none' }, k);
@@ -366,7 +366,7 @@
   function zonas() {
     vaciar(capaZonas);
     if (drag && drag.mov) return;
-    const z = (k, x, y, w, h, cur) => el('rect', { x: x, y: y, width: w, height: h, fill: 'transparent', 'data-arr': k, style: i18n.t("cursor:{0}", { 0: (cur || 'grab') }) }, capaZonas);
+    const z = (k, x, y, w, h, cur) => el('rect', { x: x, y: y, width: w, height: h, fill: 'transparent', 'data-arr': k, style: i18n.t("cursor:{0}", { 0: (cur || 'pointer') }) }, capaZonas);
     const im = lab.iman, e = lab.emb, se = sitioEmb(), sv = sitioVid(), sc = sitioCap(), si = sitioIman();
     if (!lab.tubo && masa(lab.frasco) > 0.5) z('frasco', MCX - 38, APOYO - 116, 76, 116);
     z('lavador', LCX - 60, APOYO - 250, 120, 250); z('lavador', LCX - 96, APOYO - 312, 96, 70);
